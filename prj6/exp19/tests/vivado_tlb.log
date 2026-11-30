@@ -1,0 +1,81 @@
+#-----------------------------------------------------------
+# Vivado v2019.2 (64-bit)
+# SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019
+# IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019
+# Start of session at: Mon Nov 30 16:22:13 2026
+# Process ID: 9620
+# Current directory: D:/calab
+# Command line: vivado.exe -mode batch -source D:/calab/exp19/tests/run_tlb.tcl -log D:/calab/exp19/tests/vivado_tlb.log -journal D:/calab/exp19/tests/vivado_tlb.jou
+# Log file: D:/calab/exp19/tests/vivado_tlb.log
+# Journal file: D:/calab/exp19/tests/vivado_tlb.jou
+#-----------------------------------------------------------
+source D:/calab/exp19/tests/run_tlb.tcl
+# set test_dir [file normalize [file dirname [info script]]]
+# create_project -force tlb_unit $test_dir/tlb_work -part xc7a200tfbg676-1
+# add_files $test_dir/../myCPU/tlb.v
+# add_files -fileset sim_1 $test_dir/tlb_tb.v
+# set_property top tlb_tb [get_filesets sim_1]
+# set_property xsim.simulate.runtime all [get_filesets sim_1]
+# set_property xsim.simulate.log_all_signals false [get_filesets sim_1]
+# launch_simulation
+Command: launch_simulation 
+INFO: [Vivado 12-5682] Launching behavioral simulation in 'D:/calab/exp19/tests/tlb_work/tlb_unit.sim/sim_1/behav/xsim'
+INFO: [SIM-utils-51] Simulation object is 'sim_1'
+INFO: [SIM-utils-54] Inspecting design source files for 'tlb_tb' in fileset 'sim_1'...
+INFO: [USF-XSim-97] Finding global include files...
+INFO: [USF-XSim-98] Fetching design files from 'sim_1'...
+INFO: [USF-XSim-2] XSim::Compile design
+INFO: [USF-XSim-61] Executing 'COMPILE and ANALYZE' step in 'D:/calab/exp19/tests/tlb_work/tlb_unit.sim/sim_1/behav/xsim'
+"xvlog --incr --relax -prj tlb_tb_vlog.prj"
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/calab/exp19/myCPU/tlb.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module tlb
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/calab/exp19/tests/tlb_tb.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module tlb_tb
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/calab/exp19/tests/tlb_work/tlb_unit.sim/sim_1/behav/xsim/glbl.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module glbl
+INFO: [USF-XSim-69] 'compile' step finished in '1' seconds
+INFO: [USF-XSim-3] XSim::Elaborate design
+INFO: [USF-XSim-61] Executing 'ELABORATE' step in 'D:/calab/exp19/tests/tlb_work/tlb_unit.sim/sim_1/behav/xsim'
+"xelab -wto 308ad3affd3d486a9224dcaa63547fb2 --incr --debug typical --relax --mt 2 -L xil_defaultlib -L unisims_ver -L unimacro_ver -L secureip --snapshot tlb_tb_behav xil_defaultlib.tlb_tb xil_defaultlib.glbl -log elaborate.log"
+Vivado Simulator 2019.2
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: E:/VIVADO/Vivado/2019.2/bin/unwrapped/win64.o/xelab.exe -wto 308ad3affd3d486a9224dcaa63547fb2 --incr --debug typical --relax --mt 2 -L xil_defaultlib -L unisims_ver -L unimacro_ver -L secureip --snapshot tlb_tb_behav xil_defaultlib.tlb_tb xil_defaultlib.glbl -log elaborate.log 
+Using 2 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+WARNING: [XSIM 43-4099] "D:/calab/exp19/myCPU/tlb.v" Line 2. Module tlb_default doesn't have a timescale but at least one module in design has a timescale.
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module xil_defaultlib.tlb_default
+Compiling module xil_defaultlib.tlb_tb
+Compiling module xil_defaultlib.glbl
+Built simulation snapshot tlb_tb_behav
+
+****** Webtalk v2019.2 (64-bit)
+  **** SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019
+  **** IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/calab/exp19/tests/tlb_work/tlb_unit.sim/sim_1/behav/xsim/xsim.dir/tlb_tb_behav/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Mon Nov 30 16:22:25 2026...
+INFO: [USF-XSim-69] 'elaborate' step finished in '4' seconds
+INFO: [USF-XSim-4] XSim::Simulate design
+INFO: [USF-XSim-61] Executing 'SIMULATE' step in 'D:/calab/exp19/tests/tlb_work/tlb_unit.sim/sim_1/behav/xsim'
+INFO: [USF-XSim-98] *** Running xsim
+   with args "tlb_tb_behav -key {Behavioral:sim_1:Functional:tlb_tb} -tclbatch {tlb_tb.tcl} -log {simulate.log}"
+INFO: [USF-XSim-8] Loading simulator feature
+Vivado Simulator 2019.2
+Time resolution is 1 ps
+source tlb_tb.tcl
+## current_wave_config
+TLB UNIT PASS: 111 checks
+$finish called at time : 1561 ns : File "D:/calab/exp19/tests/tlb_tb.v" Line 233
+INFO: [USF-XSim-96] XSim completed. Design snapshot 'tlb_tb_behav' loaded.
+INFO: [USF-XSim-97] XSim simulation ran for all
+launch_simulation: Time (s): cpu = 00:00:00 ; elapsed = 00:00:08 . Memory (MB): peak = 416.484 ; gain = 31.117
+# close_sim
+INFO: [Simtcl 6-16] Simulation closed
+# close_project
+INFO: [Common 17-206] Exiting Vivado at Mon Nov 30 16:22:28 2026...

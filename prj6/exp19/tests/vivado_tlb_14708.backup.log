@@ -1,0 +1,23 @@
+#-----------------------------------------------------------
+# Vivado v2019.2 (64-bit)
+# SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019
+# IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019
+# Start of session at: Mon Nov 30 16:20:37 2026
+# Process ID: 14708
+# Current directory: D:/calab
+# Command line: vivado.exe -mode batch -source D:/calab/exp19/tests/run_tlb.tcl -log D:/calab/exp19/tests/vivado_tlb.log -journal D:/calab/exp19/tests/vivado_tlb.jou
+# Log file: D:/calab/exp19/tests/vivado_tlb.log
+# Journal file: D:/calab/exp19/tests/vivado_tlb.jou
+#-----------------------------------------------------------
+source D:/calab/exp19/tests/run_tlb.tcl
+# set test_dir [file normalize [file dirname [info script]]]
+# create_project -in_memory -part xc7a200tfbg676-1
+# add_files $test_dir/../myCPU/tlb.v
+# add_files -fileset sim_1 $test_dir/tlb_tb.v
+# set_property top tlb_tb [get_filesets sim_1]
+# set_property xsim.simulate.runtime all [get_filesets sim_1]
+# set_property xsim.simulate.log_all_signals false [get_filesets sim_1]
+# set_property directory $test_dir/tlb_work [current_project]
+ERROR: [Common 17-107] Cannot change read-only property 'directory'.
+Resolution: Please refer to Vivado Properties Reference Guide (UG912) for more information on setting properties.
+INFO: [Common 17-206] Exiting Vivado at Mon Nov 30 16:20:41 2026...

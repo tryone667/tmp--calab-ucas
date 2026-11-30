@@ -1,0 +1,588 @@
+--- exp16/myCPU/mycpu_top.v
++++ exp19/myCPU/mycpu_top.v
+@@ -76,12 +76,14 @@
+     output wire [31:0] debug_wb_rf_wdata
+ );
+ 
++// exp19: dual-port TLB, MMU CSRs, translation and precise ID exceptions.
++// Translation changes serialize and refetch; EX holds a captured physical address.
+ // clock/reset names kept for the (unchanged) exp14 core body
+ wire clk = aclk;
+ wire resetn = aresetn;
+ 
+ // virtual SRAM-style interfaces between the pipeline and the AXI adapters
+-// (the core body is bit-for-bit the exp14 logic; adapters below translate)
++// (MMU translation precedes the shared AXI adapter below)
+ wire        inst_sram_req;
+ wire        inst_sram_wr;
+ wire [ 1:0] inst_sram_size;
+@@ -123,7 +125,8 @@
+ reg  [31:0] if_inst;
+ 
+ wire if_fetch_issue   = !reset && !if_fetch_busy && !if_req_valid && !id_redirect;
+-wire if_fetch_accept  = if_fetch_issue && inst_sram_addr_ok;
++wire if_fetch_accept  = if_fetch_issue && !fetch_fault && inst_sram_addr_ok;
++wire if_fault_accept = if_fetch_issue && fetch_fault && rd_idle && wr_st==0;
+ wire if_fetch_dataok  = if_fetch_busy && inst_sram_data_ok;
+ // a redirect only takes effect when the redirecting instruction actually
+ // advances out of the IF/ID stage (same gate as excp_commit/ertn_commit)
+@@ -134,11 +137,11 @@
+ wire if_word_to_if = if_req_valid && !id_redirect;
+ wire if_transfer   = if_word_to_if && if_allowin;
+ 
+-assign inst_sram_req    = if_fetch_issue;
++assign inst_sram_req    = if_fetch_issue && !fetch_fault;
+ assign inst_sram_wr     = 1'b0;
+ assign inst_sram_size   = 2'b10;
+ assign inst_sram_wstrb  = 4'b0000;
+-assign inst_sram_addr   = npc;
++assign inst_sram_addr   = fetch_paddr;
+ assign inst_sram_wdata  = 32'b0;
+ 
+ always @(posedge clk) begin
+@@ -149,6 +152,7 @@
+         if_valid         <= 1'b0;
+     end
+     else begin
++        if (if_fault_accept) if_req_valid <= 1'b1;
+         // request accepted by the slave
+         if (if_fetch_accept) begin
+             if_fetch_busy    <= 1'b1;
+@@ -194,6 +198,7 @@
+         if_pc       <= 32'h1c000000;
+     end
+     else begin
++        if (if_fault_accept) if_req_pc <= npc;
+         if (if_fetch_accept) if_fetch_pc <= npc;
+         if (if_fetch_dataok && !if_fetch_discard) if_req_pc <= if_fetch_pc;
+         if (redirect_flush)  npc <= redirect_target;
+@@ -202,6 +207,17 @@
+     end
+ end
+ 
++reg if_req_fault, if_fault;
++reg [5:0] if_req_ecode, if_ecode;
++always @(posedge clk) begin
++    if (reset) begin
++        if_req_fault<=0; if_fault<=0; if_req_ecode<=0; if_ecode<=0;
++    end else begin
++        if (if_fault_accept) begin if_req_fault<=1; if_req_ecode<=fetch_ecode; end
++        if (if_fetch_dataok && !if_fetch_discard) begin if_req_fault<=0; if_req_ecode<=0; end
++        if (if_allowin && if_word_to_if) begin if_fault<=if_req_fault; if_ecode<=if_req_ecode; end
++    end
++end
+ // ---- fetch instruction datapath (split out from the control block above) ----
+ always @(posedge clk) begin
+     if (reset) begin
+@@ -209,6 +225,7 @@
+         if_inst     <= 32'b0;
+     end
+     else begin
++        if (if_fault_accept) if_req_inst <= 32'b0;
+         if (if_fetch_dataok && !if_fetch_discard) if_req_inst <= inst_sram_rdata;
+         if (if_allowin && if_word_to_if)          if_inst     <= if_req_inst;
+     end
+@@ -385,10 +402,16 @@
+ // system / CSR instructions (exp12)
+ assign inst_syscall  = (if_inst[31:16] == 16'h002b);
+ assign inst_ertn     = (if_inst == 32'h06483800);
+-assign inst_csrrd    = (if_inst[31:26] == 6'h01) && (if_inst[ 9: 5] == 5'h00);
+-assign inst_csrwr    = (if_inst[31:26] == 6'h01) && (if_inst[ 9: 5] == 5'h01);
++assign inst_csrrd    = (if_inst[31:24] == 8'h04) && (if_inst[ 9: 5] == 5'h00);
++assign inst_csrwr    = (if_inst[31:24] == 8'h04) && (if_inst[ 9: 5] == 5'h01);
+ assign inst_csrxchg  = (if_inst[31:26] == 6'h01) && (|if_inst[9:5])
+-                     && (if_inst[ 9: 5] != 5'h01) && ~inst_ertn;
++                     && (if_inst[ 9: 5] != 5'h01) && (if_inst[25:24] == 2'b00);
++wire inst_tlbsrch = if_inst == 32'h06482800;
++wire inst_tlbrd   = if_inst == 32'h06482c00;
++wire inst_tlbwr   = if_inst == 32'h06483000;
++wire inst_tlbfill = if_inst == 32'h06483400;
++wire inst_invtlb  = if_inst[31:15] == 17'h0c93;
++wire inst_tlb = inst_tlbsrch | inst_tlbrd | inst_tlbwr | inst_tlbfill | inst_invtlb;
+ // break (exp13): opcode 0x2a, code in bits[15:0] (tests use break 0)
+ assign inst_brk     = (if_inst[31:16] == 16'h002a);
+ // rdcntvl.w/rdcntid (rk=0x18): rd <- counter[31:0], rj <- TID
+@@ -433,7 +456,7 @@
+                   inst_mul_w,   inst_mulh_w, inst_mulh_wu, inst_div_w,
+                   inst_div_wu,  inst_mod_w,  inst_mod_wu,  inst_syscall,
+                   inst_ertn,    inst_csrrd,  inst_csrwr,   inst_csrxchg,
+-                  inst_brk,     inst_rdcntl, inst_rdcnth};
++                  inst_brk,     inst_rdcntl, inst_rdcnth, inst_tlb};
+ 
+ assign id_ls_type = inst_st_b  ? 4'd1 :
+                     inst_st_h  ? 4'd2 :
+@@ -505,7 +528,7 @@
+ assign gr_we         = ~(inst_st_b | inst_st_h | inst_st_w
+                        | inst_beq | inst_bne
+                        | inst_blt | inst_bge | inst_bltu | inst_bgeu
+-                       | inst_b | inst_syscall | inst_ertn);
++                       | inst_b | inst_syscall | inst_ertn | inst_tlb);
+ assign mem_we        = inst_st_b | inst_st_h | inst_st_w;
+ assign dest          = (inst_rdcntl | inst_rdcnth) ? ((rd != 5'b0) ? rd : rj)
+                        : dst_is_r1 ? 5'd1 : rd;
+@@ -536,7 +559,7 @@
+ // whether the source register is actually used
+ wire id_uses_rj  = ~(inst_b | inst_bl | inst_lu12i_w | inst_pcaddu12i
+                     | inst_syscall | inst_ertn | inst_csrrd | inst_csrwr
+-                    | inst_rdcntl | inst_rdcnth);
++                    | inst_rdcntl | inst_rdcnth | inst_tlbsrch | inst_tlbrd | inst_tlbwr | inst_tlbfill);
+ wire id_uses_rkd = inst_add_w | inst_sub_w | inst_slt | inst_sltu
+                  | inst_and | inst_or | inst_nor | inst_xor
+                  | inst_beq | inst_bne
+@@ -545,7 +568,7 @@
+                  | inst_sll_w | inst_srl_w | inst_sra_w
+                  | inst_mul_w | inst_mulh_w | inst_mulh_wu
+                  | inst_div_w | inst_div_wu | inst_mod_w | inst_mod_wu
+-                 | inst_csrwr | inst_csrxchg;
++                 | inst_csrwr | inst_csrxchg | inst_invtlb;
+ 
+ // ---- data forwarding: EX/MEM/WB results to ID ----
+ wire [31:0] ex_alu_result;   // EX stage result (combinational)
+@@ -599,7 +622,14 @@
+              && ( (id_uses_rj  && (ex_dest == rj))
+                || (id_uses_rkd && (ex_dest == (src_reg_is_rd ? rd : rk))) );
+ 
+-wire id_ready_go  = ~id_stall;
++// Drain older instructions before changing address-space state or taking a trap.
++wire mmu_csr_write = inst_csr_wr && (csr_addr==0 || csr_addr==14'h10 ||
++    csr_addr==14'h11 || csr_addr==14'h12 || csr_addr==14'h13 || csr_addr==14'h18 ||
++    csr_addr==14'h88 || csr_addr==14'h180 || csr_addr==14'h181);
++wire mmu_refetch = if_valid && (inst_tlb || mmu_csr_write);
++wire id_serial_wait = (mmu_refetch || id_excp_req || id_ertn_req) &&
++                      (ex_valid || mem_valid || wb_valid);
++wire id_ready_go  = ~id_stall && !id_serial_wait;
+ wire id_allowin   = !if_valid || (id_ready_go && ex_allowin);
+ wire id_to_ex_valid = if_valid && id_ready_go;
+ 
+@@ -624,6 +654,11 @@
+ reg [31:0] csr_tid;
+ reg [31:0] csr_tcfg;        // [0]=En [1]=Periodic [31:2]=InitVal
+ reg [31:0] timer_tval;
++reg [31:0] csr_tlbidx, csr_tlbehi, csr_tlbelo0, csr_tlbelo1;
++reg [31:0] csr_asid, csr_tlbrentry, csr_dmw0, csr_dmw1;
++reg [3:0] tlb_fill_index;
++wire tlb_commit = if_valid && inst_tlb && !id_excp_req && id_ready_go && ex_allowin;
++wire [31:0] csr_merge = (csr_rdata & ~csr_mask) | (csr_wdata & csr_mask);
+ 
+ wire [13:0] csr_addr    = if_inst[23:10];
+ wire        inst_csr_wr = inst_csrwr | inst_csrxchg;
+@@ -636,6 +671,14 @@
+     (csr_addr == 14'h6 ) ? csr_era                       :
+     (csr_addr == 14'h7 ) ? csr_badv                      :
+     (csr_addr == 14'hc ) ? {csr_eentry[31:6], 6'b0}      :
++    (csr_addr == 14'h10) ? csr_tlbidx                    :
++    (csr_addr == 14'h11) ? csr_tlbehi                    :
++    (csr_addr == 14'h12) ? csr_tlbelo0                   :
++    (csr_addr == 14'h13) ? csr_tlbelo1                   :
++    (csr_addr == 14'h18) ? csr_asid                      :
++    (csr_addr == 14'h88) ? csr_tlbrentry                 :
++    (csr_addr == 14'h180)? csr_dmw0                      :
++    (csr_addr == 14'h181)? csr_dmw1                      :
+     (csr_addr == 14'h40) ? csr_tid                       :
+     (csr_addr == 14'h41) ? csr_tcfg                      :
+     (csr_addr == 14'h42) ? timer_tval                    :
+@@ -653,28 +696,31 @@
+                           (inst_st_h | inst_ld_h | inst_ld_hu) ? id_mem_addr[0] :
+                           1'b0;
+ 
+-wire excp_int  = if_valid && int_pending && !inst_ertn;
+-wire excp_adef = if_valid && !excp_int  && (|if_pc[1:0]);
+-wire excp_ale  = if_valid && !excp_int  && !excp_adef
+-              && id_ale_cond && !id_stall;
+-wire excp_sys  = if_valid && !excp_int  && !excp_adef && !excp_ale && inst_syscall;
+-wire excp_brk  = if_valid && !excp_int  && !excp_adef && !excp_ale && inst_brk;
+-wire excp_ine  = if_valid && !excp_int  && !excp_adef && !excp_ale && !inst_any;
+-
+-wire id_excp_req = excp_int | excp_adef | excp_ale | excp_sys | excp_brk | excp_ine;
+-
+-wire [5:0] excp_ecode = excp_int  ? 6'd0  :   // INT
+-                        excp_adef ? 6'd8  :   // ADEF
+-                        excp_ale  ? 6'd9  :   // ALE
+-                        excp_sys  ? 6'd11 :   // SYS
+-                        excp_brk  ? 6'd12 :   // BRK
+-                                     6'd13;   // INE
+-
+-wire id_ertn_req = if_valid && inst_ertn;
+-wire id_redirect = br_taken | id_excp_req | id_ertn_req;
+-wire [31:0] redirect_target = id_excp_req ? {csr_eentry[31:6], 6'b0} :
+-                              id_ertn_req ? csr_era                  :
+-                                            br_target                ;
++// Fetch errors travel with their virtual PC, without issuing an AXI read.
++wire excp_int = if_valid && int_pending && !inst_ertn;
++wire excp_adef = if_valid && !excp_int && if_fault && if_ecode==6'd8;
++wire excp_if_tlb = if_valid && !excp_int && if_fault && if_ecode!=6'd8;
++wire excp_ale = if_valid && !excp_int && !if_fault && id_ale_cond && !id_stall;
++wire excp_adem = if_valid && !excp_int && !if_fault && !excp_ale &&
++                 id_ls_type!=0 && data_adem && !id_stall;
++wire excp_data_tlb = if_valid && !excp_int && !if_fault && !excp_ale &&
++                    !excp_adem && id_ls_type!=0 && data_tlb_fault && !id_stall;
++wire excp_sys = if_valid && !excp_int && !if_fault && inst_syscall;
++wire excp_brk = if_valid && !excp_int && !if_fault && inst_brk;
++wire excp_ine = if_valid && !excp_int && !if_fault &&
++                (!inst_any || (inst_invtlb && rd>5'd6));
++wire id_excp_req = excp_int | excp_adef | excp_if_tlb | excp_ale | excp_adem |
++                   excp_data_tlb | excp_sys | excp_brk | excp_ine;
++wire [5:0] excp_ecode = excp_int ? 6'd0 : if_fault ? if_ecode :
++    excp_ale ? 6'd9 : excp_adem ? 6'd8 : excp_data_tlb ? data_ecode :
++    excp_sys ? 6'd11 : excp_brk ? 6'd12 : 6'd13;
++wire excp_tlb = excp_if_tlb | excp_data_tlb;
++wire [31:0] excp_vaddr = (excp_adef || excp_if_tlb) ? if_pc : id_mem_addr;
++wire id_ertn_req = if_valid && inst_ertn && !id_excp_req;
++wire id_redirect = br_taken | id_excp_req | id_ertn_req | mmu_refetch;
++wire [31:0] redirect_target = id_excp_req ?
++    (excp_ecode==6'd63 ? csr_tlbrentry : csr_eentry) :
++    id_ertn_req ? csr_era : mmu_refetch ? if_pc+32'd4 : br_target;
+ 
+ // one-shot commits when the ID instruction actually advances into EX
+ wire excp_commit = id_excp_req && id_ready_go && ex_allowin;
+@@ -767,7 +813,7 @@
+         end
+         // Ecode/EsubCode only change on exception entry
+         if (excp_commit) begin
+-            csr_estat[31:16] <= {9'h0, excp_ecode};
++            csr_estat[31:16] <= {1'b0, 8'b0, excp_adem, excp_ecode};
+         end
+         // IS11: ticlr clear > tcfg write > free-running timer
+         if (ticlr_commit && csr_wdata[0] && csr_mask[0]) begin
+@@ -789,19 +835,139 @@
+         // exception entry: PRMD<-CRMD, CRMD.IE/PLV<-0, ERA<-PC, Ecode, Badv
+         if (excp_commit) begin
+             csr_prmd   <= {29'b0, csr_crmd[2:0]};
+-            csr_crmd   <= {23'b0, csr_crmd[8:3], 3'b0};
++            csr_crmd   <= {23'b0, csr_crmd[8:5],
++                (excp_ecode==6'd63 ? 2'b01 : csr_crmd[4:3]), 3'b0};
+             csr_era    <= if_pc;
+-            if (excp_ale)        csr_badv <= id_mem_addr;
+-            else if (excp_adef)  csr_badv <= if_pc;
++            if (excp_ale || excp_adef || excp_adem || excp_tlb) csr_badv <= excp_vaddr;
+         end
+         // exception return
+         if (ertn_commit) begin
+-            csr_crmd   <= {23'b0, csr_crmd[8:3], csr_prmd[2:0]};
+-        end
+-    end
++            csr_crmd   <= {23'b0, csr_crmd[8:5],
++                (csr_estat[21:16]==6'd63 ? 2'b10 : csr_crmd[4:3]), csr_prmd[2:0]};
++        end
++    end
++end
++
++// ====================== exp17-19 TLB / MMU ======================
++wire [3:0] s0_index, s1_index;
++wire s0_found, s1_found, s0_d, s1_d, s0_v, s1_v;
++wire [19:0] s0_ppn, s1_ppn;
++wire [5:0] s0_ps, s1_ps;
++wire [1:0] s0_plv, s1_plv, s0_mat, s1_mat;
++wire r_e, r_g, r_d0, r_d1, r_v0, r_v1;
++wire [18:0] r_vppn;
++wire [5:0] r_ps;
++wire [9:0] r_asid;
++wire [19:0] r_ppn0, r_ppn1;
++wire [1:0] r_plv0, r_plv1, r_mat0, r_mat1;
++wire [18:0] search1_vppn = inst_tlbsrch ? csr_tlbehi[31:13] :
++                                  inst_invtlb ? id_rkd_value[31:13] : id_mem_addr[31:13];
++wire [9:0] search1_asid = inst_invtlb ? id_rj_value[9:0] : csr_asid[9:0];
++tlb #(.TLBNUM(16)) u_tlb (
++ .clk(clk),
++ .s0_vppn(npc[31:13]), .s0_va_bit12(npc[12]), .s0_asid(csr_asid[9:0]),
++ .s0_found(s0_found), .s0_index(s0_index), .s0_ppn(s0_ppn), .s0_ps(s0_ps),
++ .s0_plv(s0_plv), .s0_mat(s0_mat), .s0_d(s0_d), .s0_v(s0_v),
++ .s1_vppn(search1_vppn), .s1_va_bit12(id_mem_addr[12]), .s1_asid(search1_asid),
++ .s1_found(s1_found), .s1_index(s1_index), .s1_ppn(s1_ppn), .s1_ps(s1_ps),
++ .s1_plv(s1_plv), .s1_mat(s1_mat), .s1_d(s1_d), .s1_v(s1_v),
++ .invtlb_valid(tlb_commit && inst_invtlb), .invtlb_op(rd),
++ .we(tlb_commit && (inst_tlbwr || inst_tlbfill)),
++ .w_index(inst_tlbfill ? tlb_fill_index : csr_tlbidx[3:0]),
++ .w_e(csr_estat[21:16]==6'd63 || !csr_tlbidx[31]),
++ .w_vppn(csr_tlbehi[31:13]), .w_ps(csr_tlbidx[29:24]), .w_asid(csr_asid[9:0]),
++ .w_g(csr_tlbelo0[6] && csr_tlbelo1[6]),
++ .w_ppn0(csr_tlbelo0[27:8]),
++ .w_plv0(csr_tlbelo0[3:2]),
++ .w_mat0(csr_tlbelo0[5:4]),
++ .w_d0(csr_tlbelo0[1]),
++ .w_v0(csr_tlbelo0[0]),
++ .w_ppn1(csr_tlbelo1[27:8]),
++ .w_plv1(csr_tlbelo1[3:2]),
++ .w_mat1(csr_tlbelo1[5:4]),
++ .w_d1(csr_tlbelo1[1]),
++ .w_v1(csr_tlbelo1[0]),
++ .r_index(csr_tlbidx[3:0]),
++ .r_e(r_e),
++ .r_vppn(r_vppn),
++ .r_ps(r_ps),
++ .r_asid(r_asid),
++ .r_g(r_g),
++ .r_ppn0(r_ppn0),
++ .r_plv0(r_plv0),
++ .r_mat0(r_mat0),
++ .r_d0(r_d0),
++ .r_v0(r_v0),
++ .r_ppn1(r_ppn1),
++ .r_plv1(r_plv1),
++ .r_mat1(r_mat1),
++ .r_d1(r_d1),
++ .r_v1(r_v1)
++);
++
++wire paging = !csr_crmd[3] && csr_crmd[4];
++wire [1:0] current_plv = csr_crmd[1:0];
++wire dmw0_enable = (current_plv==0 && csr_dmw0[0]) || (current_plv==3 && csr_dmw0[3]);
++wire dmw1_enable = (current_plv==0 && csr_dmw1[0]) || (current_plv==3 && csr_dmw1[3]);
++wire fetch_dmw0 = paging && dmw0_enable && npc[31:29]==csr_dmw0[31:29];
++wire fetch_dmw1 = paging && dmw1_enable && npc[31:29]==csr_dmw1[31:29];
++wire data_dmw0 = paging && dmw0_enable && id_mem_addr[31:29]==csr_dmw0[31:29];
++wire data_dmw1 = paging && dmw1_enable && id_mem_addr[31:29]==csr_dmw1[31:29];
++wire fetch_map = paging && !fetch_dmw0 && !fetch_dmw1;
++wire data_map = paging && !data_dmw0 && !data_dmw1;
++wire [31:0] fetch_paddr = !paging ? npc :
++    fetch_dmw0 ? {csr_dmw0[27:25],npc[28:0]} :
++    fetch_dmw1 ? {csr_dmw1[27:25],npc[28:0]} :
++    s0_ps==6'd22 ? {s0_ppn[19:10],npc[21:0]} : {s0_ppn,npc[11:0]};
++wire [31:0] data_paddr = !paging ? id_mem_addr :
++    data_dmw0 ? {csr_dmw0[27:25],id_mem_addr[28:0]} :
++    data_dmw1 ? {csr_dmw1[27:25],id_mem_addr[28:0]} :
++    s1_ps==6'd22 ? {s1_ppn[19:10],id_mem_addr[21:0]} : {s1_ppn,id_mem_addr[11:0]};
++wire fetch_adef = |npc[1:0] || (fetch_map && current_plv==3 && npc[31]);
++wire fetch_fault = fetch_adef || (fetch_map && (!s0_found || !s0_v || current_plv>s0_plv));
++wire [5:0] fetch_ecode = fetch_adef ? 6'd8 : !s0_found ? 6'd63 : !s0_v ? 6'd3 : 6'd7;
++wire data_adem = data_map && current_plv==3 && id_mem_addr[31];
++wire data_tlb_fault = data_map && (!s1_found || !s1_v || current_plv>s1_plv || (mem_we && !s1_d));
++wire [5:0] data_ecode = !s1_found ? 6'd63 : !s1_v ? (mem_we ? 6'd2 : 6'd1) :
++                         current_plv>s1_plv ? 6'd7 : 6'd4;
++
++always @(posedge clk) begin
++ if (reset) begin
++    csr_tlbidx<=0; csr_tlbehi<=0; csr_tlbelo0<=0; csr_tlbelo1<=0;
++    csr_asid<=32'h000a0000; csr_tlbrentry<=0; csr_dmw0<=0; csr_dmw1<=0;
++    tlb_fill_index<=0;
++ end else begin
++    // Round-robin replacement visits all entries even with serialized fetch.
++    if (tlb_commit && inst_tlbfill) tlb_fill_index<=tlb_fill_index+1'b1;
++    if (csr_commit) case(csr_addr)
++      14'h10: csr_tlbidx<=csr_merge & 32'hbf00000f;
++      14'h11: csr_tlbehi<=csr_merge & 32'hffffe000;
++      14'h12: csr_tlbelo0<=csr_merge & 32'h0fffff7f;
++      14'h13: csr_tlbelo1<=csr_merge & 32'h0fffff7f;
++      14'h18: csr_asid<=32'h000a0000 | (csr_merge & 32'h000003ff);
++      14'h88: csr_tlbrentry<=csr_merge & 32'hffffffc0;
++      14'h180: csr_dmw0<=csr_merge & 32'hee000039;
++      14'h181: csr_dmw1<=csr_merge & 32'hee000039;
++      default: ;
++    endcase
++    if (tlb_commit && inst_tlbsrch) begin
++      csr_tlbidx[31]<=!s1_found;
++      if(s1_found) csr_tlbidx[3:0]<=s1_index;
++    end
++    if (tlb_commit && inst_tlbrd) begin
++      csr_tlbidx[31]<=!r_e;
++      csr_tlbidx[29:24]<=r_e ? r_ps : 6'b0;
++      csr_tlbehi<=r_e ? {r_vppn,13'b0} : 32'b0;
++      csr_asid[9:0]<=r_e ? r_asid : 10'b0;
++      csr_tlbelo0<=r_e ? {4'b0,r_ppn0,1'b0,r_g,r_mat0,r_plv0,r_d0,r_v0} : 32'b0;
++      csr_tlbelo1<=r_e ? {4'b0,r_ppn1,1'b0,r_g,r_mat1,r_plv1,r_d1,r_v1} : 32'b0;
++    end
++    if (excp_commit && excp_tlb) csr_tlbehi<={excp_vaddr[31:13],13'b0};
++ end
+ end
+ 
+ // =============================== EX stage ================================
++reg [31:0] ex_paddr;
+ reg         ex_valid;
+ reg  [31:0] ex_pc;
+ reg  [17:0] ex_alu_op;
+@@ -816,7 +982,7 @@
+ 
+ // ---- multi-cycle divider unit (div/mod instructions) ----
+ wire        id_alu_is_div = inst_div_w | inst_div_wu | inst_mod_w | inst_mod_wu;
+-wire        ex_div_start  = id_to_ex_valid && ex_allowin && id_alu_is_div;
++wire        ex_div_start  = id_to_ex_valid && ex_allowin && !id_excp_req && id_alu_is_div;
+ wire        ex_div_busy;
+ wire [31:0] ex_div_result;
+ 
+@@ -862,7 +1028,7 @@
+ assign data_sram_wstrb = (ex_ls_type == 4'd1) ? (4'b0001 << mem_addr_n[1:0]) :
+                          (ex_ls_type == 4'd2) ? (4'b0011 << {mem_addr_n[1], 1'b0}) :
+                          (ex_ls_type == 4'd3) ? 4'b1111 : 4'b0000;
+-assign data_sram_addr  = mem_addr_n;
++assign data_sram_addr  = ex_paddr;
+ assign data_sram_wdata = (ex_ls_type == 4'd1) ? {4{ex_rkd_value[7:0]}} :
+                          (ex_ls_type == 4'd2) ? {2{ex_rkd_value[15:0]}} :
+                                                 ex_rkd_value;
+@@ -903,6 +1069,7 @@
+ 
+ always @(posedge clk) begin
+     if (reset) begin
++        ex_paddr <= 0;
+         ex_pc <= 32'b0;
+         ex_alu_op <= 18'b0;
+         ex_alu_src1 <= 32'b0;
+@@ -915,6 +1082,7 @@
+         ex_alu_is_div <= 1'b0;
+     end
+     else if (id_to_ex_valid && ex_allowin && !id_excp_req) begin
++        ex_paddr <= data_paddr;
+         ex_pc <= if_pc;
+         ex_alu_op <= alu_op;
+         // rdcntl/rdcnth: rd != 0 -> counter slice; rd == 0 (rdcntid) -> TID
+@@ -1063,7 +1231,7 @@
+ // late response is swallowed (rd_discard) instead of being offered to the IF
+ // engine, which simply re-issues from the redirect target.
+ // ============================================================================
+-wire if_fetch_want = if_fetch_issue;
++wire if_fetch_want = inst_sram_req;
+ wire data_want     = data_mem_op && !data_done && !data_st;
+ wire data_want_ld  = data_want && data_is_load;
+ wire data_want_wr  = data_want && data_is_wr;
+--- /dev/null
++++ exp19/myCPU/tlb.v
+@@ -0,0 +1,150 @@
++// Dual-port fully associative LoongArch TLB: paired 4KB / 4MB pages.
++module tlb #(parameter TLBNUM=16)(
++    input wire clk,
++    input wire [18:0] s0_vppn,
++    input wire s0_va_bit12,
++    input wire [9:0] s0_asid,
++    output wire s0_found,
++    output wire [$clog2(TLBNUM)-1:0] s0_index,
++    output wire [19:0] s0_ppn,
++    output wire [5:0] s0_ps,
++    output wire [1:0] s0_plv,
++    output wire [1:0] s0_mat,
++    output wire s0_d,
++    output wire s0_v,
++    input wire [18:0] s1_vppn,
++    input wire s1_va_bit12,
++    input wire [9:0] s1_asid,
++    output wire s1_found,
++    output wire [$clog2(TLBNUM)-1:0] s1_index,
++    output wire [19:0] s1_ppn,
++    output wire [5:0] s1_ps,
++    output wire [1:0] s1_plv,
++    output wire [1:0] s1_mat,
++    output wire s1_d,
++    output wire s1_v,
++    input wire invtlb_valid,
++    input wire [4:0] invtlb_op,
++    input wire we,
++    input wire [$clog2(TLBNUM)-1:0] w_index,
++    input wire w_e,
++    input wire [18:0] w_vppn,
++    input wire [5:0] w_ps,
++    input wire [9:0] w_asid,
++    input wire w_g,
++    input wire [19:0] w_ppn0,
++    input wire [1:0] w_plv0,
++    input wire [1:0] w_mat0,
++    input wire w_d0,
++    input wire w_v0,
++    input wire [19:0] w_ppn1,
++    input wire [1:0] w_plv1,
++    input wire [1:0] w_mat1,
++    input wire w_d1,
++    input wire w_v1,
++    input wire [$clog2(TLBNUM)-1:0] r_index,
++    output wire r_e,
++    output wire [18:0] r_vppn,
++    output wire [5:0] r_ps,
++    output wire [9:0] r_asid,
++    output wire r_g,
++    output wire [19:0] r_ppn0,
++    output wire [1:0] r_plv0,
++    output wire [1:0] r_mat0,
++    output wire r_d0,
++    output wire r_v0,
++    output wire [19:0] r_ppn1,
++    output wire [1:0] r_plv1,
++    output wire [1:0] r_mat1,
++    output wire r_d1,
++    output wire r_v1
++);
++reg tlb_e [0:TLBNUM-1];
++reg [18:0] tlb_vppn [0:TLBNUM-1];
++reg [5:0] tlb_ps [0:TLBNUM-1];
++reg [9:0] tlb_asid [0:TLBNUM-1];
++reg tlb_g [0:TLBNUM-1];
++reg [19:0] tlb_ppn0 [0:TLBNUM-1];
++reg [1:0] tlb_plv0 [0:TLBNUM-1];
++reg [1:0] tlb_mat0 [0:TLBNUM-1];
++reg tlb_d0 [0:TLBNUM-1];
++reg tlb_v0 [0:TLBNUM-1];
++reg [19:0] tlb_ppn1 [0:TLBNUM-1];
++reg [1:0] tlb_plv1 [0:TLBNUM-1];
++reg [1:0] tlb_mat1 [0:TLBNUM-1];
++reg tlb_d1 [0:TLBNUM-1];
++reg tlb_v1 [0:TLBNUM-1];
++wire [TLBNUM-1:0] match0, match1;
++genvar g;
++generate for(g=0;g<TLBNUM;g=g+1) begin: entries
++assign match0[g] = tlb_e[g] && (tlb_g[g] || s0_asid==tlb_asid[g]) && s0_vppn[18:10]==tlb_vppn[g][18:10] && (tlb_ps[g]==6'd22 || s0_vppn[9:0]==tlb_vppn[g][9:0]);
++assign match1[g] = tlb_e[g] && (tlb_g[g] || s1_asid==tlb_asid[g]) && s1_vppn[18:10]==tlb_vppn[g][18:10] && (tlb_ps[g]==6'd22 || s1_vppn[9:0]==tlb_vppn[g][9:0]);
++wire va_match = s1_vppn[18:10]==tlb_vppn[g][18:10] && (tlb_ps[g]==6'd22 || s1_vppn[9:0]==tlb_vppn[g][9:0]);
++wire asid_match = s1_asid==tlb_asid[g];
++wire inv_match = (invtlb_op==0 || invtlb_op==1) || (invtlb_op==2 && tlb_g[g]) || (invtlb_op==3 && !tlb_g[g]) || (invtlb_op==4 && !tlb_g[g] && asid_match) || (invtlb_op==5 && !tlb_g[g] && asid_match && va_match) || (invtlb_op==6 && (tlb_g[g] || asid_match) && va_match);
++always @(posedge clk) begin
++ if(we && w_index==g) begin
++  tlb_e[g] <= w_e;
++  tlb_vppn[g] <= w_vppn;
++  tlb_ps[g] <= w_ps==6'd22 ? 6'd22 : 6'd12;
++  tlb_asid[g] <= w_asid;
++  tlb_g[g] <= w_g;
++  tlb_ppn0[g] <= w_ppn0;
++  tlb_plv0[g] <= w_plv0;
++  tlb_mat0[g] <= w_mat0;
++  tlb_d0[g] <= w_d0;
++  tlb_v0[g] <= w_v0;
++  tlb_ppn1[g] <= w_ppn1;
++  tlb_plv1[g] <= w_plv1;
++  tlb_mat1[g] <= w_mat1;
++  tlb_d1[g] <= w_d1;
++  tlb_v1[g] <= w_v1;
++ end else if(invtlb_valid && inv_match) tlb_e[g]<=1'b0;
++end
++end endgenerate
++reg [$clog2(TLBNUM)-1:0] index0;
++integer i0;
++always @* begin
++ index0=0;
++ for(i0=TLBNUM-1;i0>=0;i0=i0-1) if(match0[i0]) index0=i0;
++end
++assign s0_found=|match0;
++assign s0_index=index0;
++wire odd0=tlb_ps[index0]==6'd22 ? s0_vppn[9] : s0_va_bit12;
++assign s0_ps=tlb_ps[index0];
++assign s0_ppn=odd0 ? tlb_ppn1[index0] : tlb_ppn0[index0];
++assign s0_plv=odd0 ? tlb_plv1[index0] : tlb_plv0[index0];
++assign s0_mat=odd0 ? tlb_mat1[index0] : tlb_mat0[index0];
++assign s0_d=odd0 ? tlb_d1[index0] : tlb_d0[index0];
++assign s0_v=odd0 ? tlb_v1[index0] : tlb_v0[index0];
++reg [$clog2(TLBNUM)-1:0] index1;
++integer i1;
++always @* begin
++ index1=0;
++ for(i1=TLBNUM-1;i1>=0;i1=i1-1) if(match1[i1]) index1=i1;
++end
++assign s1_found=|match1;
++assign s1_index=index1;
++wire odd1=tlb_ps[index1]==6'd22 ? s1_vppn[9] : s1_va_bit12;
++assign s1_ps=tlb_ps[index1];
++assign s1_ppn=odd1 ? tlb_ppn1[index1] : tlb_ppn0[index1];
++assign s1_plv=odd1 ? tlb_plv1[index1] : tlb_plv0[index1];
++assign s1_mat=odd1 ? tlb_mat1[index1] : tlb_mat0[index1];
++assign s1_d=odd1 ? tlb_d1[index1] : tlb_d0[index1];
++assign s1_v=odd1 ? tlb_v1[index1] : tlb_v0[index1];
++assign r_e=tlb_e[r_index];
++assign r_vppn=tlb_vppn[r_index];
++assign r_ps=tlb_ps[r_index];
++assign r_asid=tlb_asid[r_index];
++assign r_g=tlb_g[r_index];
++assign r_ppn0=tlb_ppn0[r_index];
++assign r_plv0=tlb_plv0[r_index];
++assign r_mat0=tlb_mat0[r_index];
++assign r_d0=tlb_d0[r_index];
++assign r_v0=tlb_v0[r_index];
++assign r_ppn1=tlb_ppn1[r_index];
++assign r_plv1=tlb_plv1[r_index];
++assign r_mat1=tlb_mat1[r_index];
++assign r_d1=tlb_d1[r_index];
++assign r_v1=tlb_v1[r_index];
++endmodule

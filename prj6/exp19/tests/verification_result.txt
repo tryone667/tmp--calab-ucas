@@ -1,0 +1,8 @@
+Vivado/XSim 2019.2
+Final SoC simulation: PASS
+Functional test points: n1-n72, 72/72 passed
+Trace errors: 0
+Simulation finish time: 8208015 ns
+Independent TLB test: PASS, 111 checks, finish time 1561 ns
+RTL SHA256: verified against verified_sources.sha256
+No hardware or timing signoff performed.
