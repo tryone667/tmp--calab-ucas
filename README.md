@@ -456,4 +456,4 @@ ef_sc → 7 → 8 → 9 →（10+11 合并）→ 12 → 13 → 14 → 15 → 16�
 - **综合/实现**：仍需在 ASCII 路径 `C:\course_files\_tmp\exp20_build\` 建工程（含中文路径时 IP 综合崩 `TclStackFree`）：布线后 **WNS +6.757 / TNS 0.000 / WHS +0.069 ns**；资源 LUT 4199（3.14%）、LUTRAM 2784、FF 1163、BRAM 0；bit `cache_top.bit`（9 730 758 B，SHA256 `9D1DEB33…`），已拷回 `_vivado\exp20\run_vivado\`。
 - **上板（12-08 13:47:57）**：JTAG `xc7a200t_0`，烧 `cache_top.bit` → `=== PROGRAM DONE ===` + `End of startup status: HIGH`；板卡现象：数码管 00→ff 约 16 s，**按复位后重新从 00 数**（初始化序列约 10 µs）。
   - 坑：Vivado Tcl 读 UTF-8 脚本里的中文路径会乱码（`File ... not found`），烧写先把 bit 拷到 ASCII 路径。
-- **提交口径**：模块实验没有"上一实验 RTL"可继承，**不产生 exp19→20 patch**；提交包 `patch/prj7_exp20_3.zip`（`prj7_3/{myCPU/cache.v, cache_top.bit}`），patch 目录待定。
+- **提交口径（patch）**：prj7 课件（17 页）与课程介绍 PPT **都没提 patch 要求**；只有 `ref/课程讲义/A03_提交patch指导/代码patch生成方法说明.pdf`（1 页）讲**怎么生成**——meld（Comparison → Format as Patch，一次一个文件）或 git（`git format-patch HEAD^` / `git diff > filename.patch`），配 `git tutorial.mkv`、`meld tutorial.mkv` 与 Meld 安装包。exp20 是新建文件、没有"上一版"可 diff，按模块实验口径**不交 patch**；patch 链从 exp21（CPU 集成 Cache，基线 exp19）起才有意义。提交包 `patch/prj7_exp20_3.zip`（`prj7_3/{myCPU/cache.v, cache_top.bit}`）。
