@@ -461,3 +461,15 @@ ef_sc → 7 → 8 → 9 →（10+11 合并）→ 12 → 13 → 14 → 15 → 16�
 - **12-08 14:35 代码可读性整理（纯重构，逐拍等价）**：`cache.v` 重排为"0 规模参数 / 1 存储体 / 2 请求锁存 / 3 查表与替换函数 / 4 数据通路 / 5 对外握手 / 6 主状态机"，命名统一（`line_lo`/`line_hi`、`way_sel`、`beat`、`fill_buf`、`victim_buf`、`set_base`、`init_ptr`），去掉魔法数（`WAYW`、`INIT_LAST`），文件头补了地址划分 / 行格式 / 状态表 / 时序说明（361 行，其中注释 75 行）。等价性：xsim 仍 **349495 ns PASS**、复位重跑仍 **698225 ns PASS**；重出 bit **WNS +6.004 / WHS +0.034**（LUT 4206、LUTRAM 2784、FF 1163），`cache_top.bit` SHA256 `45B120A3…`，已同步为 `soc_lite_top.bit`。14:40 已补烧到板（`PROGRAM DONE` + startup HIGH），板上即为该 bit；提交包 14:41 重打（149 704 B，SHA256 `D66A77D8…`）。
 - **设计讲解文档（2026-12-08 建）**：`prj7/exp20/CACHE讲解.md` —— 按"硬件布局（横 way、竖组）→ tag/组号/偏移 → 写回策略 → 算法 → 数据结构 → 代码 → 问答/坑/自测"组织，验收答辩和 exp21/22 都能用；随时维护。
 - **现场演示（vivado 仿真 + 上板）**：工程在 ASCII 路径 `C:\course_files\_tmp\exp20_build\run_vivado\project\loongson.xpr`（中文路径会崩 IP 综合）；打开后 Run Simulation（behavioral）自动只跑 1000 ns，在 Tcl 控制台 `restart` 再 `run -all`，看到 `----PASS!!!` 即完成；上板烧 `_vivado\exp20\run_vivado\soc_lite_top.bit`（= `cache_top.bit`）。
+## 二十九、2026-12-08 晚：exp21 指令 Cache 接入（n1~n72 PASS）
+
+- **工作区**：`C:\course_files\2026_autumn\_vivado_exp21\`（ASCII 路径，按用户同意建在 26autumn 下、课程目录外，规避 Vivado 中文路径问题）：`{func, gettrace, myCPU, soc_verify}`；工程在 `soc_verify\soc_axi\run_vivado`。
+- **基线**：exp21 包的 `myCPU/` 是空的，直接拿 `prj6/exp19` 的 TLB 版 CPU（alu/regfile/tools/tlb/mycpu_top）放进 exp21 SoC → **n1~n72 PASS @ 8,208,015 ns**。
+- **设计**：新增 `prj7/exp21/myCPU/icache.v`（2 way × 256 组 × 16 B，PIPT，只读：无 D、无写回；miss 时顺序 4 次单字读填行；512 拍硬件初始化清 V）；在 `mycpu_top.v` 里插在取指引擎与 `inst_sram_*`（AXI 适配器）之间，CPU 侧沿用原 SRAM 握手。
+  - 坑：实例最初放在 `fetch_paddr` 声明之前 → Verilog 隐式 1-bit 网线，32 位地址被截断，CPU 卡在 PC=0；把实例移到 `fetch_paddr/fetch_fault` 定义之后才正常。
+- **结果**：n1~n72 全 PASS，`$finish` **12,757,965 ns**；统计 131,773 次取指，命中 101,986（77.4%）、缺失 29,787，日志 `prj7/logs/exp21_xsim_icache_20261208.log`。
+- **遗留问题（性能）**：带 cache 反而比基线慢（12.76 ms vs 8.21 ms）——refill 用 4 次独立的单拍 AXI 读（每次约 8 拍握手），而基线本身一次取指只要 1 次读，miss 惩罚约 4 倍于收益。下一步三选一：
+  1. **分段填充**（每行 4 个 word 各自 valid，miss 只读当前 word）——改动小，预计能跑到基线以下；
+  2. **AXI burst refill**（适配器支持 len=3 的一行读）——一次 AR 收 4 拍，miss 惩罚降到约 12 拍；
+  3. 加长行（32 B）方向相反，不合适。
+- 提交：`prj7/exp21/myCPU/{icache.v, mycpu_top.v}`；exp21 包其余内容（func/gettrace/soc_verify）按惯例不入库。
