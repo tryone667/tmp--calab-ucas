@@ -1,0 +1,706 @@
+#-----------------------------------------------------------
+# xsim v2019.2 (64-bit)
+# SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019
+# IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019
+# Start of session at: Tue Dec  8 20:50:12 2026
+# Process ID: 24196
+# Current directory: C:/course_files/2026_autumn/_vivado_exp21/soc_verify/soc_axi/run_vivado/project/loongson.sim/sim_1/behav/xsim
+# Command line: xsim.exe -log sim_64b2.log -mode tcl -source {xsim.dir/tb_top_behav/xsim_script.tcl}
+# Log file: C:/course_files/2026_autumn/_vivado_exp21/soc_verify/soc_axi/run_vivado/project/loongson.sim/sim_1/behav/xsim/sim_64b2.log
+# Journal file: C:/course_files/2026_autumn/_vivado_exp21/soc_verify/soc_axi/run_vivado/project/loongson.sim/sim_1/behav/xsim\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/tb_top_behav/xsim_script.tcl
+# xsim {tb_top_behav} -autoloadwcfg -tclbatch {runfull.tcl}
+Vivado Simulator 2019.2
+Time resolution is 1 ps
+source runfull.tcl
+## run -all
+ Block Memory Generator module loading initial data...
+ Block Memory Generator data initialization complete.
+Block Memory Generator module tb_top.soc_lite.u_axi_ram.ram.inst.axi_mem_module.blk_mem_gen_v8_4_4_inst is using a behavioral model for simulation which will not precisely model memory collision behavior.
+==============================================================
+Test begin!
+        [  22000 ns] Test is running, debug_wb_pc = 0x1c032888
+        [  32000 ns] Test is running, debug_wb_pc = 0x1c032c34
+        [  42000 ns] Test is running, debug_wb_pc = 0x1c032fc8
+----[  47515 ns] Number 8'd01 Functional Test Point PASS!!!
+        [  52000 ns] Test is running, debug_wb_pc = 0x1c06aec0
+        [  62000 ns] Test is running, debug_wb_pc = 0x1c06b26c
+        [  72000 ns] Test is running, debug_wb_pc = 0x1c06b5fc
+        [  82000 ns] Test is running, debug_wb_pc = 0x1c06b9ac
+        [  92000 ns] Test is running, debug_wb_pc = 0x1c06bd3c
+        [ 102000 ns] Test is running, debug_wb_pc = 0x1c06c0e8
+        [ 112000 ns] Test is running, debug_wb_pc = 0x1c06c47c
+        [ 122000 ns] Test is running, debug_wb_pc = 0x1c06c828
+        [ 132000 ns] Test is running, debug_wb_pc = 0x1c06cbbc
+        [ 142000 ns] Test is running, debug_wb_pc = 0x1c06cf68
+        [ 152000 ns] Test is running, debug_wb_pc = 0x1c06d2fc
+----[ 153065 ns] Number 8'd02 Functional Test Point PASS!!!
+        [ 162000 ns] Test is running, debug_wb_pc = 0x1c03c830
+        [ 172000 ns] Test is running, debug_wb_pc = 0x1c03cbc0
+        [ 182000 ns] Test is running, debug_wb_pc = 0x1c03cf70
+        [ 192000 ns] Test is running, debug_wb_pc = 0x1c03d300
+        [ 202000 ns] Test is running, debug_wb_pc = 0x1c03d6ac
+        [ 212000 ns] Test is running, debug_wb_pc = 0x1c03da40
+        [ 222000 ns] Test is running, debug_wb_pc = 0x1c03ddec
+        [ 232000 ns] Test is running, debug_wb_pc = 0x1c03e17c
+----[ 232785 ns] Number 8'd03 Functional Test Point PASS!!!
+        [ 242000 ns] Test is running, debug_wb_pc = 0x1c01d4fc
+        [ 252000 ns] Test is running, debug_wb_pc = 0x1c01d89c
+        [ 262000 ns] Test is running, debug_wb_pc = 0x1c01dc3c
+        [ 272000 ns] Test is running, debug_wb_pc = 0x1c01dfd8
+        [ 282000 ns] Test is running, debug_wb_pc = 0x1c01e37c
+        [ 292000 ns] Test is running, debug_wb_pc = 0x1c01e718
+        [ 302000 ns] Test is running, debug_wb_pc = 0x1c01eabc
+        [ 312000 ns] Test is running, debug_wb_pc = 0x1c01ee58
+        [ 322000 ns] Test is running, debug_wb_pc = 0x1c01f1fc
+        [ 332000 ns] Test is running, debug_wb_pc = 0x1c01f594
+----[ 338125 ns] Number 8'd04 Functional Test Point PASS!!!
+        [ 342000 ns] Test is running, debug_wb_pc = 0x1c041e58
+        [ 352000 ns] Test is running, debug_wb_pc = 0x1c0421fc
+        [ 362000 ns] Test is running, debug_wb_pc = 0x1c042598
+        [ 372000 ns] Test is running, debug_wb_pc = 0x1c04293c
+        [ 382000 ns] Test is running, debug_wb_pc = 0x1c042cd8
+        [ 392000 ns] Test is running, debug_wb_pc = 0x1c04307c
+        [ 402000 ns] Test is running, debug_wb_pc = 0x1c043414
+        [ 412000 ns] Test is running, debug_wb_pc = 0x1c0437bc
+        [ 422000 ns] Test is running, debug_wb_pc = 0x1c043b54
+        [ 432000 ns] Test is running, debug_wb_pc = 0x1c043efc
+        [ 442000 ns] Test is running, debug_wb_pc = 0x1c044294
+----[ 443675 ns] Number 8'd05 Functional Test Point PASS!!!
+        [ 452000 ns] Test is running, debug_wb_pc = 0x1c02e2e4
+        [ 462000 ns] Test is running, debug_wb_pc = 0x1c02e67c
+        [ 472000 ns] Test is running, debug_wb_pc = 0x1c02ea20
+        [ 482000 ns] Test is running, debug_wb_pc = 0x1c02edbc
+        [ 492000 ns] Test is running, debug_wb_pc = 0x1c02f160
+        [ 502000 ns] Test is running, debug_wb_pc = 0x1c02f4fc
+        [ 512000 ns] Test is running, debug_wb_pc = 0x1c02f8a0
+        [ 522000 ns] Test is running, debug_wb_pc = 0x1c02fc3c
+        [ 532000 ns] Test is running, debug_wb_pc = 0x1c02ffdc
+        [ 542000 ns] Test is running, debug_wb_pc = 0x1c03037c
+----[ 549225 ns] Number 8'd06 Functional Test Point PASS!!!
+        [ 552000 ns] Test is running, debug_wb_pc = 0x1c019040
+        [ 562000 ns] Test is running, debug_wb_pc = 0x1c0193ec
+        [ 572000 ns] Test is running, debug_wb_pc = 0x1c01977c
+        [ 582000 ns] Test is running, debug_wb_pc = 0x1c019b2c
+        [ 592000 ns] Test is running, debug_wb_pc = 0x1c019ebc
+        [ 602000 ns] Test is running, debug_wb_pc = 0x1c01a268
+        [ 612000 ns] Test is running, debug_wb_pc = 0x1c01a5fc
+        [ 622000 ns] Test is running, debug_wb_pc = 0x1c01a9a8
+        [ 632000 ns] Test is running, debug_wb_pc = 0x1c01ad3c
+        [ 642000 ns] Test is running, debug_wb_pc = 0x1c01b0e8
+        [ 652000 ns] Test is running, debug_wb_pc = 0x1c01b47c
+----[ 655195 ns] Number 8'd07 Functional Test Point PASS!!!
+        [ 662000 ns] Test is running, debug_wb_pc = 0x1c071b7c
+        [ 672000 ns] Test is running, debug_wb_pc = 0x1c071f18
+        [ 682000 ns] Test is running, debug_wb_pc = 0x1c0722bc
+        [ 692000 ns] Test is running, debug_wb_pc = 0x1c072658
+        [ 702000 ns] Test is running, debug_wb_pc = 0x1c0729fc
+        [ 712000 ns] Test is running, debug_wb_pc = 0x1c072d98
+        [ 722000 ns] Test is running, debug_wb_pc = 0x1c07313c
+        [ 732000 ns] Test is running, debug_wb_pc = 0x1c0734d4
+        [ 742000 ns] Test is running, debug_wb_pc = 0x1c07387c
+        [ 752000 ns] Test is running, debug_wb_pc = 0x1c073c14
+----[ 760955 ns] Number 8'd08 Functional Test Point PASS!!!
+        [ 762000 ns] Test is running, debug_wb_pc = 0x1c01036c
+        [ 772000 ns] Test is running, debug_wb_pc = 0x1c0446bc
+        [ 782000 ns] Test is running, debug_wb_pc = 0x1c044a6c
+        [ 792000 ns] Test is running, debug_wb_pc = 0x1c044dfc
+        [ 802000 ns] Test is running, debug_wb_pc = 0x1c0451a8
+        [ 812000 ns] Test is running, debug_wb_pc = 0x1c04553c
+        [ 822000 ns] Test is running, debug_wb_pc = 0x1c0458e8
+        [ 832000 ns] Test is running, debug_wb_pc = 0x1c045c7c
+        [ 842000 ns] Test is running, debug_wb_pc = 0x1c046028
+        [ 852000 ns] Test is running, debug_wb_pc = 0x1c0463bc
+        [ 862000 ns] Test is running, debug_wb_pc = 0x1c046764
+----[ 866295 ns] Number 8'd09 Functional Test Point PASS!!!
+        [ 872000 ns] Test is running, debug_wb_pc = 0x1c06883c
+        [ 882000 ns] Test is running, debug_wb_pc = 0x1c068bd0
+        [ 892000 ns] Test is running, debug_wb_pc = 0x1c068f7c
+        [ 902000 ns] Test is running, debug_wb_pc = 0x1c06930c
+        [ 912000 ns] Test is running, debug_wb_pc = 0x1c0696bc
+        [ 922000 ns] Test is running, debug_wb_pc = 0x1c069a4c
+        [ 932000 ns] Test is running, debug_wb_pc = 0x1c069df8
+        [ 942000 ns] Test is running, debug_wb_pc = 0x1c06a18c
+        [ 952000 ns] Test is running, debug_wb_pc = 0x1c06a538
+        [ 962000 ns] Test is running, debug_wb_pc = 0x1c06a8c8
+----[ 971845 ns] Number 8'd10 Functional Test Point PASS!!!
+        [ 972000 ns] Test is running, debug_wb_pc = 0x1c06ac64
+        [ 982000 ns] Test is running, debug_wb_pc = 0x1c079d9c
+        [ 992000 ns] Test is running, debug_wb_pc = 0x1c07a13c
+        [1002000 ns] Test is running, debug_wb_pc = 0x1c07a4d8
+        [1012000 ns] Test is running, debug_wb_pc = 0x1c07a87c
+        [1022000 ns] Test is running, debug_wb_pc = 0x1c07ac18
+        [1032000 ns] Test is running, debug_wb_pc = 0x1c07afbc
+        [1042000 ns] Test is running, debug_wb_pc = 0x1c07b358
+----[1051565 ns] Number 8'd11 Functional Test Point PASS!!!
+        [1052000 ns] Test is running, debug_wb_pc = 0x1c01033c
+        [1062000 ns] Test is running, debug_wb_pc = 0x1c050360
+        [1072000 ns] Test is running, debug_wb_pc = 0x1c0506fc
+        [1082000 ns] Test is running, debug_wb_pc = 0x1c050aa0
+        [1092000 ns] Test is running, debug_wb_pc = 0x1c050e3c
+        [1102000 ns] Test is running, debug_wb_pc = 0x1c0511dc
+        [1112000 ns] Test is running, debug_wb_pc = 0x1c05157c
+        [1122000 ns] Test is running, debug_wb_pc = 0x1c05191c
+----[1131075 ns] Number 8'd12 Functional Test Point PASS!!!
+        [1132000 ns] Test is running, debug_wb_pc = 0x1c010358
+        [1142000 ns] Test is running, debug_wb_pc = 0x1c03098c
+        [1152000 ns] Test is running, debug_wb_pc = 0x1c030d3c
+        [1162000 ns] Test is running, debug_wb_pc = 0x1c0310cc
+        [1172000 ns] Test is running, debug_wb_pc = 0x1c031478
+        [1182000 ns] Test is running, debug_wb_pc = 0x1c03180c
+        [1192000 ns] Test is running, debug_wb_pc = 0x1c031bb8
+        [1202000 ns] Test is running, debug_wb_pc = 0x1c031f48
+----[1210585 ns] Number 8'd13 Functional Test Point PASS!!!
+        [1212000 ns] Test is running, debug_wb_pc = 0x1c07ff9c
+        [1222000 ns] Test is running, debug_wb_pc = 0x1c080264
+        [1232000 ns] Test is running, debug_wb_pc = 0x1c080528
+        [1242000 ns] Test is running, debug_wb_pc = 0x1c0807f0
+        [1252000 ns] Test is running, debug_wb_pc = 0x1c080ab4
+        [1262000 ns] Test is running, debug_wb_pc = 0x1c080d78
+----[1269585 ns] Number 8'd14 Functional Test Point PASS!!!
+        [1272000 ns] Test is running, debug_wb_pc = 0x1c08233c
+        [1282000 ns] Test is running, debug_wb_pc = 0x1c0825fc
+        [1292000 ns] Test is running, debug_wb_pc = 0x1c0828ac
+        [1302000 ns] Test is running, debug_wb_pc = 0x1c082b60
+        [1312000 ns] Test is running, debug_wb_pc = 0x1c082e18
+        [1322000 ns] Test is running, debug_wb_pc = 0x1c0830d0
+        [1332000 ns] Test is running, debug_wb_pc = 0x1c083384
+----[1334685 ns] Number 8'd15 Functional Test Point PASS!!!
+        [1342000 ns] Test is running, debug_wb_pc = 0x1c010ab0
+        [1352000 ns] Test is running, debug_wb_pc = 0x1c010efc
+        [1362000 ns] Test is running, debug_wb_pc = 0x1c01133c
+        [1372000 ns] Test is running, debug_wb_pc = 0x1c011780
+        [1382000 ns] Test is running, debug_wb_pc = 0x1c011bc4
+        [1392000 ns] Test is running, debug_wb_pc = 0x1c012008
+        [1402000 ns] Test is running, debug_wb_pc = 0x1c01244c
+        [1412000 ns] Test is running, debug_wb_pc = 0x1c012888
+        [1422000 ns] Test is running, debug_wb_pc = 0x1c012ccc
+        [1432000 ns] Test is running, debug_wb_pc = 0x1c0130d8
+        [1442000 ns] Test is running, debug_wb_pc = 0x1c01349c
+        [1452000 ns] Test is running, debug_wb_pc = 0x1c013848
+        [1462000 ns] Test is running, debug_wb_pc = 0x1c013c0c
+        [1472000 ns] Test is running, debug_wb_pc = 0x1c013fbc
+        [1482000 ns] Test is running, debug_wb_pc = 0x1c014360
+        [1492000 ns] Test is running, debug_wb_pc = 0x1c01473c
+        [1502000 ns] Test is running, debug_wb_pc = 0x1c014af8
+        [1512000 ns] Test is running, debug_wb_pc = 0x1c014ebc
+        [1522000 ns] Test is running, debug_wb_pc = 0x1c015268
+        [1532000 ns] Test is running, debug_wb_pc = 0x1c01562c
+        [1542000 ns] Test is running, debug_wb_pc = 0x1c015a50
+        [1552000 ns] Test is running, debug_wb_pc = 0x1c015e94
+        [1562000 ns] Test is running, debug_wb_pc = 0x1c0162d8
+        [1572000 ns] Test is running, debug_wb_pc = 0x1c01671c
+        [1582000 ns] Test is running, debug_wb_pc = 0x1c016b60
+        [1592000 ns] Test is running, debug_wb_pc = 0x1c016f9c
+        [1602000 ns] Test is running, debug_wb_pc = 0x1c0173e0
+        [1612000 ns] Test is running, debug_wb_pc = 0x1c017824
+        [1622000 ns] Test is running, debug_wb_pc = 0x1c017c5c
+----[1625715 ns] Number 8'd16 Functional Test Point PASS!!!
+        [1632000 ns] Test is running, debug_wb_pc = 0x1c01f998
+        [1642000 ns] Test is running, debug_wb_pc = 0x1c01fd44
+        [1652000 ns] Test is running, debug_wb_pc = 0x1c020108
+        [1662000 ns] Test is running, debug_wb_pc = 0x1c0204bc
+        [1672000 ns] Test is running, debug_wb_pc = 0x1c020864
+        [1682000 ns] Test is running, debug_wb_pc = 0x1c020c3c
+        [1692000 ns] Test is running, debug_wb_pc = 0x1c020ff8
+        [1702000 ns] Test is running, debug_wb_pc = 0x1c0213ac
+        [1712000 ns] Test is running, debug_wb_pc = 0x1c021764
+        [1722000 ns] Test is running, debug_wb_pc = 0x1c021b18
+        [1732000 ns] Test is running, debug_wb_pc = 0x1c021ed4
+        [1742000 ns] Test is running, debug_wb_pc = 0x1c022310
+        [1752000 ns] Test is running, debug_wb_pc = 0x1c022754
+        [1762000 ns] Test is running, debug_wb_pc = 0x1c022b98
+        [1772000 ns] Test is running, debug_wb_pc = 0x1c022fcc
+        [1782000 ns] Test is running, debug_wb_pc = 0x1c023414
+        [1792000 ns] Test is running, debug_wb_pc = 0x1c023858
+        [1802000 ns] Test is running, debug_wb_pc = 0x1c023c9c
+        [1812000 ns] Test is running, debug_wb_pc = 0x1c0240e0
+        [1822000 ns] Test is running, debug_wb_pc = 0x1c024524
+        [1832000 ns] Test is running, debug_wb_pc = 0x1c0248fc
+        [1842000 ns] Test is running, debug_wb_pc = 0x1c024cb4
+        [1852000 ns] Test is running, debug_wb_pc = 0x1c02506c
+        [1862000 ns] Test is running, debug_wb_pc = 0x1c025420
+        [1872000 ns] Test is running, debug_wb_pc = 0x1c0257dc
+        [1882000 ns] Test is running, debug_wb_pc = 0x1c025ba0
+        [1892000 ns] Test is running, debug_wb_pc = 0x1c025f4c
+        [1902000 ns] Test is running, debug_wb_pc = 0x1c026310
+        [1912000 ns] Test is running, debug_wb_pc = 0x1c0266bc
+        [1922000 ns] Test is running, debug_wb_pc = 0x1c026a7c
+----[1929815 ns] Number 8'd17 Functional Test Point PASS!!!
+        [1932000 ns] Test is running, debug_wb_pc = 0x1c05bd74
+        [1942000 ns] Test is running, debug_wb_pc = 0x1c05c134
+        [1952000 ns] Test is running, debug_wb_pc = 0x1c05c4e4
+        [1962000 ns] Test is running, debug_wb_pc = 0x1c05c89c
+        [1972000 ns] Test is running, debug_wb_pc = 0x1c05cc4c
+        [1982000 ns] Test is running, debug_wb_pc = 0x1c05d000
+        [1992000 ns] Test is running, debug_wb_pc = 0x1c05d3bc
+        [2002000 ns] Test is running, debug_wb_pc = 0x1c05d77c
+        [2012000 ns] Test is running, debug_wb_pc = 0x1c05db34
+        [2022000 ns] Test is running, debug_wb_pc = 0x1c05deec
+        [2032000 ns] Test is running, debug_wb_pc = 0x1c05e29c
+        [2042000 ns] Test is running, debug_wb_pc = 0x1c05e650
+        [2052000 ns] Test is running, debug_wb_pc = 0x1c05ea04
+        [2062000 ns] Test is running, debug_wb_pc = 0x1c05edbc
+        [2072000 ns] Test is running, debug_wb_pc = 0x1c05f17c
+        [2082000 ns] Test is running, debug_wb_pc = 0x1c05f53c
+        [2092000 ns] Test is running, debug_wb_pc = 0x1c05f8ec
+        [2102000 ns] Test is running, debug_wb_pc = 0x1c05fca0
+        [2112000 ns] Test is running, debug_wb_pc = 0x1c060054
+        [2122000 ns] Test is running, debug_wb_pc = 0x1c060408
+        [2132000 ns] Test is running, debug_wb_pc = 0x1c0607bc
+        [2142000 ns] Test is running, debug_wb_pc = 0x1c060b7c
+        [2152000 ns] Test is running, debug_wb_pc = 0x1c060f3c
+        [2162000 ns] Test is running, debug_wb_pc = 0x1c0612f0
+----[2167345 ns] Number 8'd18 Functional Test Point PASS!!!
+        [2172000 ns] Test is running, debug_wb_pc = 0x1c0374ac
+        [2182000 ns] Test is running, debug_wb_pc = 0x1c037858
+        [2192000 ns] Test is running, debug_wb_pc = 0x1c037c00
+        [2202000 ns] Test is running, debug_wb_pc = 0x1c037fbc
+        [2212000 ns] Test is running, debug_wb_pc = 0x1c038370
+        [2222000 ns] Test is running, debug_wb_pc = 0x1c038718
+        [2232000 ns] Test is running, debug_wb_pc = 0x1c038ac0
+        [2242000 ns] Test is running, debug_wb_pc = 0x1c038e7c
+        [2252000 ns] Test is running, debug_wb_pc = 0x1c03923c
+        [2262000 ns] Test is running, debug_wb_pc = 0x1c0395e4
+        [2272000 ns] Test is running, debug_wb_pc = 0x1c03997c
+        [2282000 ns] Test is running, debug_wb_pc = 0x1c039d3c
+        [2292000 ns] Test is running, debug_wb_pc = 0x1c03a0f4
+        [2302000 ns] Test is running, debug_wb_pc = 0x1c03a49c
+        [2312000 ns] Test is running, debug_wb_pc = 0x1c03a848
+        [2322000 ns] Test is running, debug_wb_pc = 0x1c03abfc
+        [2332000 ns] Test is running, debug_wb_pc = 0x1c03afb4
+        [2342000 ns] Test is running, debug_wb_pc = 0x1c03b360
+        [2352000 ns] Test is running, debug_wb_pc = 0x1c03b708
+        [2362000 ns] Test is running, debug_wb_pc = 0x1c03babc
+        [2372000 ns] Test is running, debug_wb_pc = 0x1c03be70
+        [2382000 ns] Test is running, debug_wb_pc = 0x1c03c22c
+----[2389405 ns] Number 8'd19 Functional Test Point PASS!!!
+        [2392000 ns] Test is running, debug_wb_pc = 0x1c04bebc
+        [2402000 ns] Test is running, debug_wb_pc = 0x1c04c274
+        [2412000 ns] Test is running, debug_wb_pc = 0x1c04c63c
+        [2422000 ns] Test is running, debug_wb_pc = 0x1c04c9f4
+        [2432000 ns] Test is running, debug_wb_pc = 0x1c04cdbc
+        [2442000 ns] Test is running, debug_wb_pc = 0x1c04d17c
+        [2452000 ns] Test is running, debug_wb_pc = 0x1c04d53c
+        [2462000 ns] Test is running, debug_wb_pc = 0x1c04d8fc
+        [2472000 ns] Test is running, debug_wb_pc = 0x1c04dcb4
+        [2482000 ns] Test is running, debug_wb_pc = 0x1c04e07c
+        [2492000 ns] Test is running, debug_wb_pc = 0x1c04e434
+        [2502000 ns] Test is running, debug_wb_pc = 0x1c04e7f8
+        [2512000 ns] Test is running, debug_wb_pc = 0x1c04ebb8
+        [2522000 ns] Test is running, debug_wb_pc = 0x1c04ef78
+        [2532000 ns] Test is running, debug_wb_pc = 0x1c04f334
+        [2542000 ns] Test is running, debug_wb_pc = 0x1c04f6ec
+        [2552000 ns] Test is running, debug_wb_pc = 0x1c04fab4
+        [2562000 ns] Test is running, debug_wb_pc = 0x1c04fe70
+----[2566445 ns] Number 8'd20 Functional Test Point PASS!!!
+        [2572000 ns] Test is running, debug_wb_pc = 0x1c06edb4
+        [2582000 ns] Test is running, debug_wb_pc = 0x1c06f0fc
+        [2592000 ns] Test is running, debug_wb_pc = 0x1c06f46c
+        [2602000 ns] Test is running, debug_wb_pc = 0x1c06f7c4
+        [2612000 ns] Test is running, debug_wb_pc = 0x1c06fb1c
+        [2622000 ns] Test is running, debug_wb_pc = 0x1c06fe74
+        [2632000 ns] Test is running, debug_wb_pc = 0x1c0701e4
+        [2642000 ns] Test is running, debug_wb_pc = 0x1c070534
+        [2652000 ns] Test is running, debug_wb_pc = 0x1c070894
+        [2662000 ns] Test is running, debug_wb_pc = 0x1c070bf4
+        [2672000 ns] Test is running, debug_wb_pc = 0x1c070f4c
+        [2682000 ns] Test is running, debug_wb_pc = 0x1c0712b4
+        [2692000 ns] Test is running, debug_wb_pc = 0x1c0715f8
+----[2693835 ns] Number 8'd21 Functional Test Point PASS!!!
+        [2702000 ns] Test is running, debug_wb_pc = 0x1c07807c
+        [2712000 ns] Test is running, debug_wb_pc = 0x1c078420
+        [2722000 ns] Test is running, debug_wb_pc = 0x1c0787bc
+        [2732000 ns] Test is running, debug_wb_pc = 0x1c078b5c
+        [2742000 ns] Test is running, debug_wb_pc = 0x1c078efc
+        [2752000 ns] Test is running, debug_wb_pc = 0x1c07929c
+        [2762000 ns] Test is running, debug_wb_pc = 0x1c07963c
+        [2772000 ns] Test is running, debug_wb_pc = 0x1c0799dc
+----[2773555 ns] Number 8'd22 Functional Test Point PASS!!!
+        [2782000 ns] Test is running, debug_wb_pc = 0x1c01b830
+        [2792000 ns] Test is running, debug_wb_pc = 0x1c01bbc0
+        [2802000 ns] Test is running, debug_wb_pc = 0x1c01bf6c
+        [2812000 ns] Test is running, debug_wb_pc = 0x1c01c300
+        [2822000 ns] Test is running, debug_wb_pc = 0x1c01c6ac
+        [2832000 ns] Test is running, debug_wb_pc = 0x1c01ca3c
+        [2842000 ns] Test is running, debug_wb_pc = 0x1c01cdec
+        [2852000 ns] Test is running, debug_wb_pc = 0x1c01d17c
+----[2853485 ns] Number 8'd23 Functional Test Point PASS!!!
+        [2862000 ns] Test is running, debug_wb_pc = 0x1c046b9c
+        [2872000 ns] Test is running, debug_wb_pc = 0x1c046f3c
+        [2882000 ns] Test is running, debug_wb_pc = 0x1c0472dc
+        [2892000 ns] Test is running, debug_wb_pc = 0x1c04767c
+        [2902000 ns] Test is running, debug_wb_pc = 0x1c047a18
+        [2912000 ns] Test is running, debug_wb_pc = 0x1c047dbc
+        [2922000 ns] Test is running, debug_wb_pc = 0x1c048158
+        [2932000 ns] Test is running, debug_wb_pc = 0x1c0484fc
+----[2932995 ns] Number 8'd24 Functional Test Point PASS!!!
+        [2942000 ns] Test is running, debug_wb_pc = 0x1c07bc68
+        [2952000 ns] Test is running, debug_wb_pc = 0x1c07bffc
+        [2962000 ns] Test is running, debug_wb_pc = 0x1c07c3a8
+        [2972000 ns] Test is running, debug_wb_pc = 0x1c07c73c
+        [2982000 ns] Test is running, debug_wb_pc = 0x1c07cae8
+        [2992000 ns] Test is running, debug_wb_pc = 0x1c07ce7c
+        [3002000 ns] Test is running, debug_wb_pc = 0x1c07d224
+        [3012000 ns] Test is running, debug_wb_pc = 0x1c07d5bc
+----[3012505 ns] Number 8'd25 Functional Test Point PASS!!!
+        [3022000 ns] Test is running, debug_wb_pc = 0x1c04885c
+        [3032000 ns] Test is running, debug_wb_pc = 0x1c048bfc
+        [3042000 ns] Test is running, debug_wb_pc = 0x1c048f98
+        [3052000 ns] Test is running, debug_wb_pc = 0x1c04933c
+        [3062000 ns] Test is running, debug_wb_pc = 0x1c0496d8
+        [3072000 ns] Test is running, debug_wb_pc = 0x1c049a7c
+        [3082000 ns] Test is running, debug_wb_pc = 0x1c049e18
+----[3091805 ns] Number 8'd26 Functional Test Point PASS!!!
+        [3092000 ns] Test is running, debug_wb_pc = 0x1c04a1ac
+        [3102000 ns] Test is running, debug_wb_pc = 0x1c07d9e0
+        [3112000 ns] Test is running, debug_wb_pc = 0x1c07dd7c
+        [3122000 ns] Test is running, debug_wb_pc = 0x1c07e120
+        [3132000 ns] Test is running, debug_wb_pc = 0x1c07e4bc
+        [3142000 ns] Test is running, debug_wb_pc = 0x1c07e85c
+        [3152000 ns] Test is running, debug_wb_pc = 0x1c07ebfc
+        [3162000 ns] Test is running, debug_wb_pc = 0x1c07ef9c
+        [3172000 ns] Test is running, debug_wb_pc = 0x1c07f33c
+        [3182000 ns] Test is running, debug_wb_pc = 0x1c07f6dc
+        [3192000 ns] Test is running, debug_wb_pc = 0x1c07fa7c
+----[3197355 ns] Number 8'd27 Functional Test Point PASS!!!
+        [3202000 ns] Test is running, debug_wb_pc = 0x1c0572cc
+        [3212000 ns] Test is running, debug_wb_pc = 0x1c057678
+        [3222000 ns] Test is running, debug_wb_pc = 0x1c057a0c
+        [3232000 ns] Test is running, debug_wb_pc = 0x1c057db8
+        [3242000 ns] Test is running, debug_wb_pc = 0x1c058148
+        [3252000 ns] Test is running, debug_wb_pc = 0x1c0584f8
+        [3262000 ns] Test is running, debug_wb_pc = 0x1c058888
+        [3272000 ns] Test is running, debug_wb_pc = 0x1c058c34
+        [3282000 ns] Test is running, debug_wb_pc = 0x1c058fc8
+        [3292000 ns] Test is running, debug_wb_pc = 0x1c059374
+        [3302000 ns] Test is running, debug_wb_pc = 0x1c059704
+----[3302905 ns] Number 8'd28 Functional Test Point PASS!!!
+        [3312000 ns] Test is running, debug_wb_pc = 0x1c03e4b8
+        [3322000 ns] Test is running, debug_wb_pc = 0x1c03e84c
+        [3332000 ns] Test is running, debug_wb_pc = 0x1c03ebf8
+        [3342000 ns] Test is running, debug_wb_pc = 0x1c03ef88
+        [3352000 ns] Test is running, debug_wb_pc = 0x1c03f338
+        [3362000 ns] Test is running, debug_wb_pc = 0x1c03f6c8
+        [3372000 ns] Test is running, debug_wb_pc = 0x1c03fa74
+        [3382000 ns] Test is running, debug_wb_pc = 0x1c03fe08
+        [3392000 ns] Test is running, debug_wb_pc = 0x1c0401b4
+        [3402000 ns] Test is running, debug_wb_pc = 0x1c040544
+----[3408245 ns] Number 8'd29 Functional Test Point PASS!!!
+        [3412000 ns] Test is running, debug_wb_pc = 0x1c06178c
+        [3422000 ns] Test is running, debug_wb_pc = 0x1c061b24
+        [3432000 ns] Test is running, debug_wb_pc = 0x1c061ebc
+        [3442000 ns] Test is running, debug_wb_pc = 0x1c062254
+----[3447045 ns] Number 8'd30 Functional Test Point PASS!!!
+        [3452000 ns] Test is running, debug_wb_pc = 0x1c026ee8
+        [3462000 ns] Test is running, debug_wb_pc = 0x1c02727c
+        [3472000 ns] Test is running, debug_wb_pc = 0x1c027610
+        [3482000 ns] Test is running, debug_wb_pc = 0x1c0279b8
+        [3492000 ns] Test is running, debug_wb_pc = 0x1c027d44
+        [3502000 ns] Test is running, debug_wb_pc = 0x1c0280e8
+----[3502115 ns] Number 8'd31 Functional Test Point PASS!!!
+        [3512000 ns] Test is running, debug_wb_pc = 0x1c040cbc
+        [3522000 ns] Test is running, debug_wb_pc = 0x1c041054
+        [3532000 ns] Test is running, debug_wb_pc = 0x1c0413fc
+        [3542000 ns] Test is running, debug_wb_pc = 0x1c041794
+        [3552000 ns] Test is running, debug_wb_pc = 0x1c041b3c
+----[3556035 ns] Number 8'd32 Functional Test Point PASS!!!
+        [3562000 ns] Test is running, debug_wb_pc = 0x1c081158
+        [3572000 ns] Test is running, debug_wb_pc = 0x1c0814fc
+        [3582000 ns] Test is running, debug_wb_pc = 0x1c081898
+        [3592000 ns] Test is running, debug_wb_pc = 0x1c081c3c
+        [3602000 ns] Test is running, debug_wb_pc = 0x1c081fd4
+----[3610375 ns] Number 8'd33 Functional Test Point PASS!!!
+        [3612000 ns] Test is running, debug_wb_pc = 0x1c017e9c
+        [3622000 ns] Test is running, debug_wb_pc = 0x1c01823c
+        [3632000 ns] Test is running, debug_wb_pc = 0x1c0185dc
+        [3642000 ns] Test is running, debug_wb_pc = 0x1c01897c
+        [3652000 ns] Test is running, debug_wb_pc = 0x1c018d1c
+----[3659765 ns] Number 8'd34 Functional Test Point PASS!!!
+        [3662000 ns] Test is running, debug_wb_pc = 0x1c06dd4c
+        [3672000 ns] Test is running, debug_wb_pc = 0x1c06e0ec
+        [3682000 ns] Test is running, debug_wb_pc = 0x1c06e47c
+        [3692000 ns] Test is running, debug_wb_pc = 0x1c06e80c
+        [3702000 ns] Test is running, debug_wb_pc = 0x1c06ebb0
+----[3703415 ns] Number 8'd35 Functional Test Point PASS!!!
+        [3712000 ns] Test is running, debug_wb_pc = 0x1c051efc
+        [3722000 ns] Test is running, debug_wb_pc = 0x1c052298
+        [3732000 ns] Test is running, debug_wb_pc = 0x1c05262c
+        [3742000 ns] Test is running, debug_wb_pc = 0x1c0529bc
+        [3752000 ns] Test is running, debug_wb_pc = 0x1c052d60
+        [3762000 ns] Test is running, debug_wb_pc = 0x1c0530fc
+----[3766355 ns] Number 8'd36 Functional Test Point PASS!!!
+        [3772000 ns] Test is running, debug_wb_pc = 0x1c0740fc
+        [3782000 ns] Test is running, debug_wb_pc = 0x1c07453c
+        [3792000 ns] Test is running, debug_wb_pc = 0x1c074964
+        [3802000 ns] Test is running, debug_wb_pc = 0x1c074d58
+        [3812000 ns] Test is running, debug_wb_pc = 0x1c075150
+        [3822000 ns] Test is running, debug_wb_pc = 0x1c075568
+        [3832000 ns] Test is running, debug_wb_pc = 0x1c075978
+        [3842000 ns] Test is running, debug_wb_pc = 0x1c075d90
+        [3852000 ns] Test is running, debug_wb_pc = 0x1c0761a4
+        [3862000 ns] Test is running, debug_wb_pc = 0x1c0765bc
+        [3872000 ns] Test is running, debug_wb_pc = 0x1c0769f4
+        [3882000 ns] Test is running, debug_wb_pc = 0x1c076e18
+        [3892000 ns] Test is running, debug_wb_pc = 0x1c07723c
+        [3902000 ns] Test is running, debug_wb_pc = 0x1c07763c
+        [3912000 ns] Test is running, debug_wb_pc = 0x1c077a3c
+----[3921495 ns] Number 8'd37 Functional Test Point PASS!!!
+        [3922000 ns] Test is running, debug_wb_pc = 0x1c010174
+        [3932000 ns] Test is running, debug_wb_pc = 0x1c0628bc
+        [3942000 ns] Test is running, debug_wb_pc = 0x1c062cb8
+        [3952000 ns] Test is running, debug_wb_pc = 0x1c0630f8
+        [3962000 ns] Test is running, debug_wb_pc = 0x1c063510
+        [3972000 ns] Test is running, debug_wb_pc = 0x1c063920
+        [3982000 ns] Test is running, debug_wb_pc = 0x1c063d34
+        [3992000 ns] Test is running, debug_wb_pc = 0x1c06413c
+        [4002000 ns] Test is running, debug_wb_pc = 0x1c06457c
+        [4012000 ns] Test is running, debug_wb_pc = 0x1c064998
+        [4022000 ns] Test is running, debug_wb_pc = 0x1c064dac
+        [4032000 ns] Test is running, debug_wb_pc = 0x1c0651b8
+        [4042000 ns] Test is running, debug_wb_pc = 0x1c0655fc
+        [4052000 ns] Test is running, debug_wb_pc = 0x1c0659f8
+        [4062000 ns] Test is running, debug_wb_pc = 0x1c065dd0
+        [4072000 ns] Test is running, debug_wb_pc = 0x1c0661f8
+----[4079545 ns] Number 8'd38 Functional Test Point PASS!!!
+        [4082000 ns] Test is running, debug_wb_pc = 0x1c0532dc
+        [4092000 ns] Test is running, debug_wb_pc = 0x1c0536bc
+        [4102000 ns] Test is running, debug_wb_pc = 0x1c053ad4
+        [4112000 ns] Test is running, debug_wb_pc = 0x1c053f08
+        [4122000 ns] Test is running, debug_wb_pc = 0x1c054340
+        [4132000 ns] Test is running, debug_wb_pc = 0x1c054758
+        [4142000 ns] Test is running, debug_wb_pc = 0x1c054b78
+        [4152000 ns] Test is running, debug_wb_pc = 0x1c054f74
+        [4162000 ns] Test is running, debug_wb_pc = 0x1c05536c
+        [4172000 ns] Test is running, debug_wb_pc = 0x1c055774
+        [4182000 ns] Test is running, debug_wb_pc = 0x1c055b5c
+        [4192000 ns] Test is running, debug_wb_pc = 0x1c055f6c
+        [4202000 ns] Test is running, debug_wb_pc = 0x1c056378
+        [4212000 ns] Test is running, debug_wb_pc = 0x1c0567a8
+        [4222000 ns] Test is running, debug_wb_pc = 0x1c056b7c
+        [4232000 ns] Test is running, debug_wb_pc = 0x1c056fac
+----[4236845 ns] Number 8'd39 Functional Test Point PASS!!!
+        [4242000 ns] Test is running, debug_wb_pc = 0x1c02a14c
+        [4252000 ns] Test is running, debug_wb_pc = 0x1c02a578
+        [4262000 ns] Test is running, debug_wb_pc = 0x1c02a97c
+        [4272000 ns] Test is running, debug_wb_pc = 0x1c02ad60
+        [4282000 ns] Test is running, debug_wb_pc = 0x1c02b1bc
+        [4292000 ns] Test is running, debug_wb_pc = 0x1c02b5b0
+        [4302000 ns] Test is running, debug_wb_pc = 0x1c02b9bc
+        [4312000 ns] Test is running, debug_wb_pc = 0x1c02bdd8
+        [4322000 ns] Test is running, debug_wb_pc = 0x1c02c218
+        [4332000 ns] Test is running, debug_wb_pc = 0x1c02c628
+        [4342000 ns] Test is running, debug_wb_pc = 0x1c02ca24
+        [4352000 ns] Test is running, debug_wb_pc = 0x1c02ce54
+        [4362000 ns] Test is running, debug_wb_pc = 0x1c02d24c
+        [4372000 ns] Test is running, debug_wb_pc = 0x1c02d674
+        [4382000 ns] Test is running, debug_wb_pc = 0x1c02dab4
+        [4392000 ns] Test is running, debug_wb_pc = 0x1c02debc
+----[4394875 ns] Number 8'd40 Functional Test Point PASS!!!
+        [4402000 ns] Test is running, debug_wb_pc = 0x1c035524
+        [4412000 ns] Test is running, debug_wb_pc = 0x1c0357e8
+        [4422000 ns] Test is running, debug_wb_pc = 0x1c035ab0
+        [4432000 ns] Test is running, debug_wb_pc = 0x1c035d74
+        [4442000 ns] Test is running, debug_wb_pc = 0x1c036038
+        [4452000 ns] Test is running, debug_wb_pc = 0x1c0362f8
+        [4462000 ns] Test is running, debug_wb_pc = 0x1c0365bc
+        [4472000 ns] Test is running, debug_wb_pc = 0x1c036890
+        [4482000 ns] Test is running, debug_wb_pc = 0x1c036b5c
+        [4492000 ns] Test is running, debug_wb_pc = 0x1c036e24
+----[4501785 ns] Number 8'd41 Functional Test Point PASS!!!
+        [4502000 ns] Test is running, debug_wb_pc = 0x1c010194
+        [4512000 ns] Test is running, debug_wb_pc = 0x1c04a784
+        [4522000 ns] Test is running, debug_wb_pc = 0x1c04aa3c
+        [4532000 ns] Test is running, debug_wb_pc = 0x1c04ace0
+        [4542000 ns] Test is running, debug_wb_pc = 0x1c04af94
+        [4552000 ns] Test is running, debug_wb_pc = 0x1c04b244
+        [4562000 ns] Test is running, debug_wb_pc = 0x1c04b4fc
+        [4572000 ns] Test is running, debug_wb_pc = 0x1c04b7a4
+        [4582000 ns] Test is running, debug_wb_pc = 0x1c04ba54
+----[4583595 ns] Number 8'd42 Functional Test Point PASS!!!
+        [4592000 ns] Test is running, debug_wb_pc = 0x1c059ab8
+        [4602000 ns] Test is running, debug_wb_pc = 0x1c059d78
+        [4612000 ns] Test is running, debug_wb_pc = 0x1c05a038
+        [4622000 ns] Test is running, debug_wb_pc = 0x1c05a2f8
+        [4632000 ns] Test is running, debug_wb_pc = 0x1c05a5b8
+        [4642000 ns] Test is running, debug_wb_pc = 0x1c05a878
+        [4652000 ns] Test is running, debug_wb_pc = 0x1c05ab38
+        [4662000 ns] Test is running, debug_wb_pc = 0x1c05adf8
+        [4672000 ns] Test is running, debug_wb_pc = 0x1c05b0b8
+        [4682000 ns] Test is running, debug_wb_pc = 0x1c05b378
+        [4692000 ns] Test is running, debug_wb_pc = 0x1c05b638
+----[4699875 ns] Number 8'd43 Functional Test Point PASS!!!
+        [4702000 ns] Test is running, debug_wb_pc = 0x1c02845c
+        [4712000 ns] Test is running, debug_wb_pc = 0x1c02870c
+        [4722000 ns] Test is running, debug_wb_pc = 0x1c0289bc
+        [4732000 ns] Test is running, debug_wb_pc = 0x1c028c6c
+        [4742000 ns] Test is running, debug_wb_pc = 0x1c028f20
+        [4752000 ns] Test is running, debug_wb_pc = 0x1c0291cc
+        [4762000 ns] Test is running, debug_wb_pc = 0x1c02947c
+        [4772000 ns] Test is running, debug_wb_pc = 0x1c02972c
+        [4782000 ns] Test is running, debug_wb_pc = 0x1c0299e0
+        [4792000 ns] Test is running, debug_wb_pc = 0x1c029c8c
+        [4802000 ns] Test is running, debug_wb_pc = 0x1c029f3c
+----[4804005 ns] Number 8'd44 Functional Test Point PASS!!!
+        [4812000 ns] Test is running, debug_wb_pc = 0x1c0666b8
+        [4822000 ns] Test is running, debug_wb_pc = 0x1c066960
+        [4832000 ns] Test is running, debug_wb_pc = 0x1c066c08
+        [4842000 ns] Test is running, debug_wb_pc = 0x1c066eb8
+        [4852000 ns] Test is running, debug_wb_pc = 0x1c067164
+        [4862000 ns] Test is running, debug_wb_pc = 0x1c06740c
+        [4872000 ns] Test is running, debug_wb_pc = 0x1c0676b8
+        [4882000 ns] Test is running, debug_wb_pc = 0x1c067968
+        [4892000 ns] Test is running, debug_wb_pc = 0x1c067c10
+        [4902000 ns] Test is running, debug_wb_pc = 0x1c067eb8
+        [4912000 ns] Test is running, debug_wb_pc = 0x1c06816c
+        [4922000 ns] Test is running, debug_wb_pc = 0x1c068414
+----[4931425 ns] Number 8'd45 Functional Test Point PASS!!!
+        [4932000 ns] Test is running, debug_wb_pc = 0x1c010334
+        [4942000 ns] Test is running, debug_wb_pc = 0x1c03343c
+        [4952000 ns] Test is running, debug_wb_pc = 0x1c0336e8
+        [4962000 ns] Test is running, debug_wb_pc = 0x1c033990
+        [4972000 ns] Test is running, debug_wb_pc = 0x1c033c3c
+        [4982000 ns] Test is running, debug_wb_pc = 0x1c033eec
+        [4992000 ns] Test is running, debug_wb_pc = 0x1c03418c
+        [5002000 ns] Test is running, debug_wb_pc = 0x1c03443c
+        [5012000 ns] Test is running, debug_wb_pc = 0x1c0346f0
+        [5022000 ns] Test is running, debug_wb_pc = 0x1c03498c
+        [5032000 ns] Test is running, debug_wb_pc = 0x1c034c38
+        [5042000 ns] Test is running, debug_wb_pc = 0x1c034ef0
+----[5047695 ns] Number 8'd46 Functional Test Point PASS!!!
+        [5052000 ns] Test is running, debug_wb_pc = 0x1c0080c8
+        [5062000 ns] Test is running, debug_wb_pc = 0x1c05987c
+----[5063655 ns] Number 8'd47 Functional Test Point PASS!!!
+        [5072000 ns] Test is running, debug_wb_pc = 0x1c0080fc
+----[5078305 ns] Number 8'd48 Functional Test Point PASS!!!
+        [5082000 ns] Test is running, debug_wb_pc = 0x1c05b8c4
+        [5092000 ns] Test is running, debug_wb_pc = 0x1c05b910
+        [5102000 ns] Test is running, debug_wb_pc = 0x1c05b910
+        [5112000 ns] Test is running, debug_wb_pc = 0x1c05b910
+        [5122000 ns] Test is running, debug_wb_pc = 0x1c05b910
+        [5132000 ns] Test is running, debug_wb_pc = 0x1c05b91c
+        [5142000 ns] Test is running, debug_wb_pc = 0x1c05b91c
+        [5152000 ns] Test is running, debug_wb_pc = 0x1c05b91c
+        [5162000 ns] Test is running, debug_wb_pc = 0x1c05b974
+        [5172000 ns] Test is running, debug_wb_pc = 0x1c05b9c8
+        [5182000 ns] Test is running, debug_wb_pc = 0x1c05b9c8
+        [5192000 ns] Test is running, debug_wb_pc = 0x1c05b9c8
+        [5202000 ns] Test is running, debug_wb_pc = 0x1c008000
+        [5212000 ns] Test is running, debug_wb_pc = 0x1c05b9d4
+        [5222000 ns] Test is running, debug_wb_pc = 0x1c05b9d4
+        [5232000 ns] Test is running, debug_wb_pc = 0x1c05b9d4
+        [5242000 ns] Test is running, debug_wb_pc = 0x1c008020
+        [5252000 ns] Test is running, debug_wb_pc = 0x1c05ba7c
+        [5262000 ns] Test is running, debug_wb_pc = 0x1c05ba7c
+        [5272000 ns] Test is running, debug_wb_pc = 0x1c05ba7c
+        [5282000 ns] Test is running, debug_wb_pc = 0x1c0081e8
+        [5292000 ns] Test is running, debug_wb_pc = 0x1c05ba88
+        [5302000 ns] Test is running, debug_wb_pc = 0x1c05ba88
+        [5312000 ns] Test is running, debug_wb_pc = 0x1c05ba88
+        [5322000 ns] Test is running, debug_wb_pc = 0x1c05bb08
+        [5332000 ns] Test is running, debug_wb_pc = 0x1c05bb08
+        [5342000 ns] Test is running, debug_wb_pc = 0x1c05bb08
+        [5352000 ns] Test is running, debug_wb_pc = 0x1c05bb08
+        [5362000 ns] Test is running, debug_wb_pc = 0x1c05bb14
+        [5372000 ns] Test is running, debug_wb_pc = 0x1c05bb14
+        [5382000 ns] Test is running, debug_wb_pc = 0x1c05bb14
+        [5392000 ns] Test is running, debug_wb_pc = 0x1c05bb14
+        [5402000 ns] Test is running, debug_wb_pc = 0x1c05bbac
+        [5412000 ns] Test is running, debug_wb_pc = 0x1c05bbac
+        [5422000 ns] Test is running, debug_wb_pc = 0x1c05bbac
+        [5432000 ns] Test is running, debug_wb_pc = 0x1c05bbac
+        [5442000 ns] Test is running, debug_wb_pc = 0x1c05bbb8
+        [5452000 ns] Test is running, debug_wb_pc = 0x1c05bbb8
+        [5462000 ns] Test is running, debug_wb_pc = 0x1c05bbb8
+        [5472000 ns] Test is running, debug_wb_pc = 0x1c05bbb8
+        [5482000 ns] Test is running, debug_wb_pc = 0x1c05bc38
+        [5492000 ns] Test is running, debug_wb_pc = 0x1c05bc38
+        [5502000 ns] Test is running, debug_wb_pc = 0x1c05bc38
+        [5512000 ns] Test is running, debug_wb_pc = 0x1c05bc38
+        [5522000 ns] Test is running, debug_wb_pc = 0x1c05bc44
+        [5532000 ns] Test is running, debug_wb_pc = 0x1c05bc44
+        [5542000 ns] Test is running, debug_wb_pc = 0x1c05bc44
+        [5552000 ns] Test is running, debug_wb_pc = 0x1c008010
+        [5562000 ns] Test is running, debug_wb_pc = 0x1c05bccc
+        [5572000 ns] Test is running, debug_wb_pc = 0x1c05bccc
+        [5582000 ns] Test is running, debug_wb_pc = 0x1c05bccc
+        [5592000 ns] Test is running, debug_wb_pc = 0x1c05bccc
+        [5602000 ns] Test is running, debug_wb_pc = 0x1c05bcd8
+        [5612000 ns] Test is running, debug_wb_pc = 0x1c05bcd8
+        [5622000 ns] Test is running, debug_wb_pc = 0x1c05bcd8
+        [5632000 ns] Test is running, debug_wb_pc = 0x1c0081c0
+        [5642000 ns] Test is running, debug_wb_pc = 0x1c05bd2c
+----[5642855 ns] Number 8'd49 Functional Test Point PASS!!!
+        [5652000 ns] Test is running, debug_wb_pc = 0x1c008000
+----[5657795 ns] Number 8'd50 Functional Test Point PASS!!!
+        [5662000 ns] Test is running, debug_wb_pc = 0x1c00f078
+        [5672000 ns] Test is running, debug_wb_pc = 0x1c00f05c
+        [5682000 ns] Test is running, debug_wb_pc = 0x1c037354
+----[5686655 ns] Number 8'd51 Functional Test Point PASS!!!
+        [5692000 ns] Test is running, debug_wb_pc = 0x1c008048
+        [5702000 ns] Test is running, debug_wb_pc = 0x1c00824c
+----[5706815 ns] Number 8'd52 Functional Test Point PASS!!!
+        [5712000 ns] Test is running, debug_wb_pc = 0x1c00807c
+        [5722000 ns] Test is running, debug_wb_pc = 0x1c07b8d8
+----[5726825 ns] Number 8'd53 Functional Test Point PASS!!!
+        [5732000 ns] Test is running, debug_wb_pc = 0x1c04bbfc
+        [5742000 ns] Test is running, debug_wb_pc = 0x1c04bda4
+----[5746605 ns] Number 8'd54 Functional Test Point PASS!!!
+        [5752000 ns] Test is running, debug_wb_pc = 0x1c07174c
+        [5762000 ns] Test is running, debug_wb_pc = 0x1c0718f4
+----[5766465 ns] Number 8'd55 Functional Test Point PASS!!!
+        [5772000 ns] Test is running, debug_wb_pc = 0x1c0834fc
+        [5782000 ns] Test is running, debug_wb_pc = 0x1c08368c
+----[5786475 ns] Number 8'd56 Functional Test Point PASS!!!
+        [5792000 ns] Test is running, debug_wb_pc = 0x1c03513c
+        [5802000 ns] Test is running, debug_wb_pc = 0x1c0352a8
+----[5806905 ns] Number 8'd57 Functional Test Point PASS!!!
+        [5812000 ns] Test is running, debug_wb_pc = 0x1c04a2bc
+----[5818975 ns] Number 8'd58 Functional Test Point PASS!!!
+        [5822000 ns] Test is running, debug_wb_pc = 0x1c010488
+        [5832000 ns] Test is running, debug_wb_pc = 0x1c0107d4
+----[5836985 ns] Number 8'd59 Functional Test Point PASS!!!
+        [5842000 ns] Test is running, debug_wb_pc = 0x1c010660
+        [5852000 ns] Test is running, debug_wb_pc = 0x1c061644
+----[5855595 ns] Number 8'd60 Functional Test Point PASS!!!
+        [5862000 ns] Test is running, debug_wb_pc = 0x1c0106b4
+----[5867945 ns] Number 8'd61 Functional Test Point PASS!!!
+        [5872000 ns] Test is running, debug_wb_pc = 0x1c0105c0
+        [5882000 ns] Test is running, debug_wb_pc = 0x1c017e28
+----[5887765 ns] Number 8'd62 Functional Test Point PASS!!!
+        [5892000 ns] Test is running, debug_wb_pc = 0x1c010604
+        [5902000 ns] Test is running, debug_wb_pc = 0x1c02e030
+----[5906595 ns] Number 8'd63 Functional Test Point PASS!!!
+        [5912000 ns] Test is running, debug_wb_pc = 0x1c01068c
+        [5922000 ns] Test is running, debug_wb_pc = 0x1c07fd1c
+----[5923135 ns] Number 8'd64 Functional Test Point PASS!!!
+        [5932000 ns] Test is running, debug_wb_pc = 0x1c01081c
+----[5941185 ns] Number 8'd65 Functional Test Point PASS!!!
+        [5942000 ns] Test is running, debug_wb_pc = 0x1c010374
+        [5952000 ns] Test is running, debug_wb_pc = 0x1c07d63c
+----[5957605 ns] Number 8'd66 Functional Test Point PASS!!!
+        [5962000 ns] Test is running, debug_wb_pc = 0x1c0105fc
+        [5972000 ns] Test is running, debug_wb_pc = 0x1c0624c4
+----[5973815 ns] Number 8'd67 Functional Test Point PASS!!!
+        [5982000 ns] Test is running, debug_wb_pc = 0x1c0107b4
+----[5989905 ns] Number 8'd68 Functional Test Point PASS!!!
+        [5992000 ns] Test is running, debug_wb_pc = 0x1c01050c
+        [6002000 ns] Test is running, debug_wb_pc = 0x1c008018
+----[6005895 ns] Number 8'd69 Functional Test Point PASS!!!
+        [6012000 ns] Test is running, debug_wb_pc = 0x1c04093c
+----[6013185 ns] Number 8'd70 Functional Test Point PASS!!!
+        [6022000 ns] Test is running, debug_wb_pc = 0x1c06d5bc
+        [6032000 ns] Test is running, debug_wb_pc = 0x1c00807c
+        [6042000 ns] Test is running, debug_wb_pc = 0x1c008610
+        [6052000 ns] Test is running, debug_wb_pc = 0x1c06dad4
+----[6061185 ns] Number 8'd71 Functional Test Point PASS!!!
+        [6062000 ns] Test is running, debug_wb_pc = 0x1c010368
+----[6069585 ns] Number 8'd72 Functional Test Point PASS!!!
+==============================================================
+Test end!
+----PASS!!!
+$finish called at time : 6071675 ns : File "C:/course_files/2026_autumn/_vivado_exp21/soc_verify/soc_axi/testbench/mycpu_tb.v" Line 267
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:30 . Memory (MB): peak = 223.840 ; gain = 0.000
+## quit
+INFO: [Common 17-206] Exiting xsim at Tue Dec  8 20:50:44 2026...

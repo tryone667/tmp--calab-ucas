@@ -1284,7 +1284,7 @@ always @(posedge clk) begin
             rd_is_if   <= if_ar_start;
             rd_discard <= 1'b0;
             rd_addr    <= if_ar_start ? inst_sram_addr : data_sram_addr;
-            rd_len     <= (if_ar_start && if_line_req) ? 8'd3 : 8'd0;
+            rd_len     <= (if_ar_start && if_line_req) ? 8'd15 : 8'd0;
         end
         // AR accepted -> wait for the single-beat R response
         if (rd_ar_ok && arready) rd_st <= 2'd2;

@@ -1,11 +1,11 @@
 // ============================================================================
-//  icache.v -- exp21 指令 Cache（只读，PIPT，突发整行填充）
+//  icache.v -- exp21 指令 Cache（只读，PIPT，32 B 行 + 突发整行填充）
 // ----------------------------------------------------------------------------
-//  * 2 way × 256 组 × 16 B（8 KB），tag 20 / index 8 / offset 4
+//  * 2 way × 64 组 × 64 B（8 KB），tag 20 / index 6 / offset 6
+//    一行 = 16 个 word，顺序取指 miss 率进一步降到 1/16
 //  * 命中 1 拍返回（接收拍就对 CPU 地址做 tag 比较，下一拍 data_ok）
-//  * 缺失时向总线发一次「整行突发读」（4 拍数据），比 4 次单拍读省 3 次
-//    地址/握手开销；收齐后整行装入，并把发起者要的 word 返回
-//  * 复位后 512 拍硬件初始化，清 tag 和 valid
+//  * 缺失时一次「整行突发读」（8 拍数据，ARLEN=7）
+//  * 复位后 256 拍硬件初始化，清 tag 和 valid
 // ============================================================================
 `timescale 1ns/1ps
 
@@ -22,16 +22,19 @@ module icache(
 
     // ---- 访存侧（整行突发读）--------------------------------------------
     output reg         mem_req,
-    output reg         mem_line,      // 1 = 这是整行突发读（4 拍）
+    output reg         mem_line,      // 1 = 整行突发读
     output reg  [31:0] mem_addr,
     input  wire        mem_addr_ok,
     input  wire        mem_data_ok,   // 每个数据拍给一次
     input  wire [31:0] mem_rdata
 );
 
-localparam SETS    = 256;
 localparam WAYS    = 2;
 localparam WAYW    = 1;
+localparam LINE_W  = 512;             // 64 B = 16 word
+localparam WPB     = 16;              // words per line
+localparam WW      = 4;               // log2(WPB)
+localparam SETS    = 64;
 localparam ENTRIES = SETS * WAYS;
 localparam [9:0] INIT_LAST = ENTRIES - 1;
 
@@ -44,14 +47,14 @@ localparam [2:0] S_INSTALL   = 3'd4;
 // ---------------------------------------------------------------------------
 // 存储
 // ---------------------------------------------------------------------------
-reg [20:0]  tagv_mem [0:ENTRIES-1];   // {tag, V}
-reg [127:0] line_mem [0:ENTRIES-1];
+reg [20:0]       tagv_mem [0:ENTRIES-1];   // {tag, V}
+reg [LINE_W-1:0] line_mem [0:ENTRIES-1];
 
 integer init_i;
 initial begin
     for (init_i = 0; init_i < ENTRIES; init_i = init_i + 1) begin
         tagv_mem[init_i] = 21'b0;
-        line_mem[init_i] = 128'b0;
+        line_mem[init_i] = {LINE_W{1'b0}};
     end
 end
 
@@ -62,9 +65,9 @@ reg [2:0]  st;
 reg [31:0] req_addr;
 reg [31:0] line_base;
 reg [1:0]  way_sel;
-reg [1:0]  word_sel;
-reg [1:0]  beat;
-reg [127:0] fill_buf;
+reg [WW-1:0] word_sel;
+reg [WW-1:0] beat;
+reg [LINE_W-1:0] fill_buf;
 
 reg [9:0]  init_ptr;
 reg        init_done;
@@ -72,15 +75,15 @@ reg        init_done;
 reg  [15:0] lfsr;
 wire        lfsr_fb = lfsr[15] ^ lfsr[13] ^ lfsr[12] ^ lfsr[10];
 
-wire [7:0]  req_index = req_addr[11:4];
+wire [5:0]  req_index = req_addr[11:6];
 wire [19:0] req_tag   = req_addr[31:12];
-wire [1:0]  req_word  = req_addr[3:2];
-wire [8:0]  set_base  = {req_index, {WAYW{1'b0}}};
+wire [WW-1:0] req_word = req_addr[5:2];
+wire [6:0]  set_base  = {req_index, {WAYW{1'b0}}};
 
 // ---------------------------------------------------------------------------
 // 查找 / 替换
 // ---------------------------------------------------------------------------
-function hit_ok(input [8:0] base, input [19:0] t);
+function hit_ok(input [6:0] base, input [19:0] t);
     integer k;
     begin
         hit_ok = 1'b0;
@@ -90,7 +93,7 @@ function hit_ok(input [8:0] base, input [19:0] t);
     end
 endfunction
 
-function [1:0] hit_way_of(input [8:0] base, input [19:0] t);
+function [1:0] hit_way_of(input [6:0] base, input [19:0] t);
     integer k;
     begin
         hit_way_of = 2'd0;
@@ -100,7 +103,7 @@ function [1:0] hit_way_of(input [8:0] base, input [19:0] t);
     end
 endfunction
 
-function [1:0] victim_sel(input [8:0] base);
+function [1:0] victim_sel(input [6:0] base);
     integer k;
     begin
         victim_sel = lfsr[0] ? 2'd1 : 2'd0;
@@ -128,9 +131,9 @@ always @(posedge clk) begin
         req_addr   <= 32'b0;
         line_base  <= 32'b0;
         way_sel    <= 2'd0;
-        word_sel   <= 2'd0;
-        beat       <= 2'd0;
-        fill_buf   <= 128'b0;
+        word_sel   <= {WW{1'b0}};
+        beat       <= {WW{1'b0}};
+        fill_buf   <= {LINE_W{1'b0}};
         init_ptr   <= 10'b0;
         init_done  <= 1'b0;
         lfsr       <= 16'hACE1;
@@ -155,15 +158,15 @@ always @(posedge clk) begin
                     mem_line <= 1'b0;
                     if (cpu_req) begin
                         req_addr <= cpu_addr;
-                        word_sel <= cpu_addr[3:2];
-                        if (hit_ok({cpu_addr[11:4], {WAYW{1'b0}}}, cpu_addr[31:12])) begin
-                            way_sel <= hit_way_of({cpu_addr[11:4], {WAYW{1'b0}}}, cpu_addr[31:12]);
+                        word_sel <= cpu_addr[5:2];
+                        if (hit_ok({cpu_addr[11:6], {WAYW{1'b0}}}, cpu_addr[31:12])) begin
+                            way_sel <= hit_way_of({cpu_addr[11:6], {WAYW{1'b0}}}, cpu_addr[31:12]);
                             st      <= S_HIT;
                         end
                         else begin
-                            way_sel   <= victim_sel({cpu_addr[11:4], {WAYW{1'b0}}});
-                            line_base <= {cpu_addr[31:4], 4'b0};
-                            beat      <= 2'd0;
+                            way_sel   <= victim_sel({cpu_addr[11:6], {WAYW{1'b0}}});
+                            line_base <= {cpu_addr[31:6], 6'b0};
+                            beat      <= {WW{1'b0}};
                             st        <= S_FILL_REQ;
                         end
                     end
@@ -173,7 +176,7 @@ always @(posedge clk) begin
                     st <= S_IDLE;
                 end
 
-                // 发一次整行突发读（AR，len=3）
+                // 发一次整行突发读（AR，len=7）
                 S_FILL_REQ: begin
                     mem_req  <= 1'b1;
                     mem_line <= 1'b1;
@@ -181,19 +184,19 @@ always @(posedge clk) begin
                     if (mem_addr_ok) begin
                         mem_req  <= 1'b0;
                         mem_line <= 1'b0;
-                        beat     <= 2'd0;
+                        beat     <= {WW{1'b0}};
                         st       <= S_FILL_WAIT;
                     end
                 end
 
-                // 收 4 拍数据
+                // 收 8 拍数据
                 S_FILL_WAIT: begin
                     if (mem_data_ok) begin
                         fill_buf[beat*32 +: 32] <= mem_rdata;
-                        if (beat == 2'd3)
+                        if (beat == WPB - 1)
                             st <= S_INSTALL;
                         else
-                            beat <= beat + 2'd1;
+                            beat <= beat + 1'b1;
                     end
                 end
 
