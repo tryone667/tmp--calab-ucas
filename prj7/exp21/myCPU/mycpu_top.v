@@ -93,6 +93,7 @@ wire [31:0] inst_sram_wdata;
 wire        inst_sram_addr_ok;
 wire        inst_sram_data_ok;
 wire [31:0] inst_sram_rdata;
+wire        if_line_req;   // 本次 IF 读是否为整行突发（来自 icache）
 wire        ic_addr_ok;
 wire        ic_data_ok;
 wire [31:0] ic_rdata;
@@ -937,6 +938,7 @@ icache u_icache(
     .cpu_data_ok (ic_data_ok),
     .cpu_rdata   (ic_rdata),
     .mem_req     (inst_sram_req),
+    .mem_line    (if_line_req),
     .mem_addr    (inst_sram_addr),
     .mem_addr_ok (inst_sram_addr_ok),
     .mem_data_ok (inst_sram_data_ok),
@@ -1258,6 +1260,7 @@ reg  [1:0]  rd_st;        // 0 idle, 1 AR pending, 2 waiting for the R beat
 reg         rd_is_if;     // current read is an IF fetch
 reg         rd_discard;   // IF fetch flushed while its AR was pending
 reg  [31:0] rd_addr;      // address latched when the read started
+reg  [ 7:0] rd_len;       // ARLEN: 0 = single beat, 3 = 4-beat IF line refill
 
 wire rd_idle   = (rd_st == 2'd0);
 wire rd_ar_ok  = (rd_st == 2'd1);
@@ -1272,6 +1275,7 @@ always @(posedge clk) begin
         rd_is_if   <= 1'b0;
         rd_discard <= 1'b0;
         rd_addr    <= 32'b0;
+        rd_len     <= 8'd0;
     end
     else begin
         // start: drive ARVALID with the latched transaction address
@@ -1280,6 +1284,7 @@ always @(posedge clk) begin
             rd_is_if   <= if_ar_start;
             rd_discard <= 1'b0;
             rd_addr    <= if_ar_start ? inst_sram_addr : data_sram_addr;
+            rd_len     <= (if_ar_start && if_line_req) ? 8'd3 : 8'd0;
         end
         // AR accepted -> wait for the single-beat R response
         if (rd_ar_ok && arready) rd_st <= 2'd2;
@@ -1342,7 +1347,7 @@ end
 // ---------------- AXI master output drive -----------------------------------
 assign arid    = 4'd0;
 assign araddr  = rd_addr;
-assign arlen   = 8'd0;
+assign arlen   = rd_len;
 assign arsize  = rd_is_if ? 3'b010 : {1'b0, data_sram_size};
 assign arburst = 2'b01;    // INCR
 assign arlock  = 2'b00;
@@ -1371,8 +1376,8 @@ assign bready  = wr_b_wait;
 
 // ---------------- virtual handshake back to the pipeline --------------------
 assign inst_sram_addr_ok = rd_ar_ok && arready && rd_is_if && !rd_discard;
-assign inst_sram_data_ok = rd_r_wait && rvalid && rlast && rd_is_if
-                         && !rd_discard;
+assign inst_sram_data_ok = rd_r_wait && rvalid && rd_is_if && !rd_discard &&
+                           ((rd_len == 8'd0) ? rlast : 1'b1);
 assign inst_sram_rdata   = rdata;
 assign data_sram_addr_ok = (rd_ar_ok && arready && !rd_is_if) ||
                            (wr_aw_ok && awready);
