@@ -601,6 +601,17 @@ wire [31:0] id_rkd_value = fwd_ex_to_rkd  ? ex_alu_result :
 wire rj_eq_rd    = (id_rj_value == id_rkd_value);
 wire rj_lt_rd_s  = $signed(id_rj_value) < $signed(id_rkd_value);
 wire rj_lt_rd_u  = (id_rj_value < id_rkd_value);
+// ---- branch/EX forward hazard: compare operands may come from EX ALU output.
+// Using that path combinationally (ALU -> fwd mux -> compare -> redirect -> npc CE)
+// is the longest path in the design, so stall one cycle and let MEM/WB forward.
+wire id_is_cmp_br  = inst_beq | inst_bne | inst_blt | inst_bge | inst_bltu | inst_bgeu;
+wire id_br_uses_rj = id_is_cmp_br | inst_jirl;
+wire id_br_uses_rkd= id_is_cmp_br;
+wire id_br_ex_hazard = if_valid && ex_valid && ex_gr_we && (ex_dest != 5'b0)
+                    && !ex_res_from_mem && !ex_alu_is_div
+                    && ( (id_br_uses_rj  && (ex_dest == rj))
+                      || (id_br_uses_rkd && (ex_dest == (src_reg_is_rd ? rd : rk))) );
+
 wire br_taken = (   (inst_beq  && rj_eq_rd)
                  || (inst_bne  && !rj_eq_rd)
                  || (inst_blt  && rj_lt_rd_s)
@@ -610,7 +621,7 @@ wire br_taken = (   (inst_beq  && rj_eq_rd)
                  || inst_jirl
                  || inst_bl
                  || inst_b
-                ) && if_valid && ~id_stall;
+                ) && if_valid && ~id_stall && ~id_br_ex_hazard;
 wire [31:0] br_target;
 assign br_target = (inst_beq || inst_bne || inst_blt || inst_bge
                  || inst_bltu || inst_bgeu || inst_bl || inst_b) ? (if_pc + br_offs) :
@@ -619,10 +630,11 @@ assign br_target = (inst_beq || inst_bne || inst_blt || inst_bge
 // ---- data hazard: stall while EX holds a result ID needs ----
 //  1) EX load (data not back yet)
 //  2) EX div/mod (multi-cycle, result valid only after it leaves EX)
-wire id_stall = if_valid && ex_valid && ex_gr_we && (ex_dest != 5'b0)
+wire id_stall_base = if_valid && ex_valid && ex_gr_we && (ex_dest != 5'b0)
              && (ex_res_from_mem || ex_alu_is_div)
              && ( (id_uses_rj  && (ex_dest == rj))
                || (id_uses_rkd && (ex_dest == (src_reg_is_rd ? rd : rk))) );
+wire id_stall = id_stall_base || id_br_ex_hazard;
 
 // Drain older instructions before changing address-space state or taking a trap.
 wire mmu_csr_write = inst_csr_wr && (csr_addr==0 || csr_addr==14'h10 ||
