@@ -326,3 +326,66 @@ dirty_mem[set_base + way_sel] <= req_op;    // 读缺失 0 / 写缺失 1
 6. tag=`0x00002`，index=`0xA5`，offset=`0xC`；`0x1A5C` index 也是 `0xA5`、tag=`0x00001`，**同一组、不同 tag**。
 
 </details>
+
+---
+
+## 10. Vivado 手动仿真（GUI 里自己跑一遍）
+
+工程：`C:\course_files\_tmp\exp20_build\run_vivado\project\loongson.xpr`
+（**必须在 ASCII 路径**；含中文的目录里 IP 会崩 `TclStackFree`）
+
+### 步骤
+
+1. 打开 Vivado 2019.2 → **Open Project** → 选上面的 `loongson.xpr`。
+2. 左侧 **Flow Navigator → SIMULATION → Run Simulation → Run Behavioral Simulation**。
+3. 它会自动跑 **1000 ns** 就停——工程自带的 `tb_top.tcl` 只有一句 `run 1000ns`。
+4. 在下方 **Tcl Console** 里敲两行（一行一回车）：
+   ```
+   restart
+   run -all
+   ```
+   `restart` 必须敲，否则会从 1000 ns 的旧状态接着跑。
+5. 几秒后 Tcl Console 出现：
+   ```
+   index 00 finished
+   ...
+   index ff finished
+   ----PASS!!!
+   $finish called at time : 696975 ns
+   ```
+   （696975 ns 是"工程流 + 真 PLL"的数；直接 `xvlog/xelab/xsim` 那条路是 349495 ns。）
+6. GUI 里 `$finish` **不会自动关窗口**，看到 PASS 就行；不看波形就点 ■ 停。
+
+### 看波形
+
+- Scope 窗口展开：`tb_top` → `dut`（cache_top）→ 右键 `cache` → **Add to Wave Window**；
+- 常看的信号：
+
+| 信号 | 看什么 |
+|---|---|
+| `cache.st` | 状态机走到哪一步（0=IDLE, 1=LOOKUP, 2=HIT, 3=EVICT_REQ, 4=EVICT_WAIT, 5=REFILL_REQ, 6=REFILL, 7=DONE） |
+| `cache.addr_ok` / `cache.data_ok` | 收请求 / 出结果 |
+| `dut.test_index` | 跑到第几组测试（00~ff） |
+| `cache.tagv_mem[0]` / `[1]` | 组 0 两个 way 的 tag 和 V |
+| `cache.line_lo[0]` / `line_hi[0]` | 组 0 way0 的数据块 |
+| `cache.dirty_mem[0]` | 组 0 way0 脏不脏 |
+
+- 缩放：选中波形按 `F6` 全览；看细节先 `run 10us` 分段跑再放大。
+
+### 常用 Tcl（直接敲在 Tcl Console）
+
+| 命令 | 作用 |
+|---|---|
+| `restart` | 回到 0 时刻 |
+| `run -all` | 跑到 `$finish` |
+| `run 10us` | 再跑 10 µs（分段观察） |
+| `step` | 单步 |
+| `log_wave -r /` | 记录所有信号（工程 tcl 已带；波形很大、会慢） |
+
+### 坑
+
+1. **不 `restart` 就 `run -all`**：从 1000 ns 的旧状态继续，结果不作数。
+2. **`$finish` 后窗口不退出**：正常，别以为卡死。
+3. **工程放中文路径**：IP 综合/仿真会崩，保持 `_tmp\exp20_build` 这个 ASCII 路径。
+4. **提示 project locked**：关掉另一个 Vivado（GUI 或批处理）再开。
+5. 别改 `tb_top.tcl` 的 `run 1000ns`（重开工程会被覆盖），要跑长就在 Tcl 里 `run`。
