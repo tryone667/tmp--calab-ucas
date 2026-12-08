@@ -428,7 +428,8 @@ C:\course_files\2026_autumn\
    - 现状：patch/prj5_exp15_3.zip、patch/prj5_exp16_3.zip 均符合。
 6. **报告**：各专题报告归档后由本人逐份 merge，agent 只维护索引、不代改内容。
 
-- **patch 链（唯一基线）**：ef_sc → 7 → 8 → 9 →（10+11 合并）→ 12 → 13 → 14 → 15 → 16。2026-11-17 复核：从 prj1/exp6/ref_sc 起只用 patch 逐段重建，每段与目标版四文件逐字节一致，最终等于 prj5/exp16/myCPU；exp10 仅记录分支（exp9_to_exp10.patch），不单独提交。
+- **patch 链（唯一基线）**：
+ef_sc → 7 → 8 → 9 →（10+11 合并）→ 12 → 13 → 14 → 15 → 16。2026-11-17 复核：从 prj1/exp6/ref_sc 起只用 patch 逐段重建，每段与目标版四文件逐字节一致，最终等于 prj5/exp16/myCPU；exp10 仅记录分支（exp9_to_exp10.patch），不单独提交。
 - **废弃清单（只作历史，禁止作为起点）**：
   - 超前版 exp14/15/16（资料库\prj3_7_超前实验_未发布\prj5，旧 exp15 blob 25cacdd）与 `_vivado\_archive_20261117\` 下的 exp15、exp16、exp14_prev20261102 旧工程；
   - exp11 课后清理版（_vivado\exp11\myCPU 的 27 246 B 副本，含 divider 模块，不是提交基线）；
@@ -436,19 +437,23 @@ C:\course_files\2026_autumn\
   - 旧链提交包 patch/prj2_exp7_3_2024K8009929018_old20260908.zip。
 - **patch 里有没有 clz 失败场景**：没有。10 份 patch 中只有 exp13_to_exp14.patch（6 处 clz，均为流水化 SHIFT/LOAD/ITER）与 exp14_to_exp15.patch（1 处，仅头部注释提到“pipelined clz fast path”）；其余 0 处。失败的单拍组合版从未进入任何 patch，跑通的流水化版不算。
 
-## 二十八、2026-12-08：prj7（exp20~23）发布、exp20 Cache 模块仿真与 bit
+## 二十八、2026-12-08：prj7（exp20~23）发布、exp20 Cache 模块（2 路/硬件初始化）跑通并上板
 
-- **拉仓库（12-08 12:50）**：origin 新增两个提交 `67f3b82 Create prj6`、`010d6a5 prj6`（作者 Gsbt，组内同学），内容 = `prj6/exp19`：myCPU 集成 TLB（新增 `tlb.v`）、`exp16_to_exp19.patch`（588 行）、单测 `tests/tlb_tb.v` / `run_tlb.tcl` 与两份 Vivado 日志；本地已 fast-forward 至 `010d6a5`。拉取前 `~/.ssh/config` 首字节带 UTF-8 BOM，`git pull` 报 `Bad configuration option: \357\273\277host`；本次用 `ssh -F <无 BOM 临时副本>` 绕过，**未改用户 `.ssh/config`**。
-- **新包入库（prj7 = exp20~23）**：`ref/课程发布包/` 新增 `exp20.zip`~`exp23.zip`（课程网站 12-08 下载），顺带把 prj6 口径的 `exp17/18/19.zip` 也补进 `ref/`。exp20 = **Cache 模块设计**（module_cache，非 func 测试、单独开发）；exp21/22/23 = CPU 集成指令 Cache / 数据 Cache / CACOP。
-- **exp20 包内容**（11 KB，5 个文件）：`rtl/cache_top.v`（自检测试平台 + 数码管显示）、`testbench/testbench.v`、`constraints/cache_top.xdc`、`rtl/xilinx_ip/clk_pll.xci`（100 MHz 输入 / 50 MHz 输出）、`run_vivado/create_project.tcl`（显式加入 `myCPU/cache.v`）。要写的就是 `cache.v`。
-  - 测试平台语义：4 way × 256 set × 16 B 行；`test_index` 从 00 扫到 ff，每个 set 写 4 个同 index 不同 tag 的行（tag/data 由 `pseudo_random_23` 生成），第 4 个 word 只用 `wstrb=0111`（留 byte3=0xff 验字节使能）；写阶段“内存”回读恒为 `32'hffffffff`，读阶段再逐行读回比对；失败判据为 `replace_wrong`（写回数据不符）与 `cacheres_wrong`（读数据不符）。
+- **拉仓库（12-08 12:50）**：origin 新增 `67f3b82 Create prj6`、`010d6a5 prj6`（作者 Gsbt，组内同学）= `prj6/exp19`（myCPU 集成 TLB、`exp16_to_exp19.patch` 588 行、`tests/tlb_tb.v` 单测与两份 Vivado 日志）；本地已 fast-forward 到 `010d6a5`。拉取前 `~/.ssh/config` 首字节带 UTF-8 BOM 导致 `git pull` 报 `Bad configuration option: \357\273\277host`，本次用 `ssh -F <无 BOM 临时副本>` 绕过，**未改用户 `.ssh/config`**。
+- **新包入库（prj7 = exp20~23）**：`ref/课程发布包/` 新增 `exp20.zip`~`exp23.zip`，另补 prj6 口径的 `exp17/18/19.zip`；`ref/课程讲义/` 新增 `prj7_CACHE设计实验.pdf`（17 页：RAM 组织、访问行为、流水线时序、替换/填入、硬件初始化、non-cacheable、CACOP）。exp20 = **Cache 模块设计**（module_cache，单独开发，非 func 测试）。
+- **exp20 包内容**（11 KB，5 文件）：`rtl/cache_top.v`（自检测试平台 + 数码管）、`testbench/testbench.v`、`constraints/cache_top.xdc`、`rtl/xilinx_ip/clk_pll.xci`（100M→50M）、`run_vivado/create_project.tcl`（显式加 `myCPU/cache.v`）。要写的就是 `cache.v`。
+  - 平台语义：每组写 4 个同 index 不同 tag 的行（tag/data 由 `pseudo_random_23` 生成），第 4 个 word 只给 `wstrb=0111`（留 byte3=0xff 验字节使能）；写阶段内存回读恒 `32'hffffffff`，读阶段再逐行比对；失败判据 `replace_wrong`（写回数据不符）/ `cacheres_wrong`（读数据不符）。
   - 判据：仿真 `index ff finished` + `----PASS!!!`；板卡数码管停在 `ff`。
-- **与超前版的关系**：`资料库\prj3_7_超前实验_未发布\prj7\exp20` 的 `cache_verify/rtl/cache_top.v`、`testbench.v`、`xdc`、`clk_pll.xci` 与新包**逐字节相同**（只有 `create_project.tcl` 的 cache.v 相对路径不同），因此直接复用 9 月自己写的 `cache.v`（8577 B：4-way/256-set、写回 + 写分配、轮询替换、1 拍 `valid`/`addr_ok` 握手、访存侧 4 拍行填充 + 单笔 128 位写回），只做两处 Verilog-2001 适配（`for (integer w=…)` 改为先声明 `integer w`，否则 xvlog 默认 Verilog 模式报 VRFC 10-2019）。
-- **工作副本**：`prj7/exp20/{myCPU/cache.v, rtl/, testbench/, run_vivado/, sim_stub/clk_pll_sim.v}`；`create_project.tcl` 里 cache.v 路径按本仓库布局改为 `../myCPU/cache.v`（原包按官方 `mycpu_env/module_cache/exp20` 嵌套写的是 `../../../myCPU/cache.v`）。
-- **仿真（Vivado xsim，两条路都跑）**：
-  1. 直接 `xvlog/xelab/xsim -R`，PLL 用 `sim_stub/clk_pll_sim.v` 旁路（仿真不跑 MMCM）：**256/256 index 全 PASS**，`$finish` 278495 ns，日志 `prj7/logs/exp20_xsim_20261208.log`。
-  2. 工程流（真 `clk_pll` IP）：`launch_simulation` 自动 tb 只跑 1000 ns（§4.2 老坑），用 `xsim tb_top_behav -tclbatch runall.tcl`（`run -all`）跑完：**PASS**，`$finish` 554975 ns（PLL 锁定多耗约 0.28 ms），日志 `prj7/logs/exp20_xsim_project_20261208.log`。
-- **综合/实现（12-08 12:56~12:59）**：**不能在含中文的仓库路径里跑**——工程建在 `_vivado\exp20` 时 IP 综合 `clk_pll_synth_1` 崩在 `TclStackFree: incorrect freePtr. Call out of sequence?`（Vivado 2019.2 对非 ASCII 路径的已知问题）；改在 ASCII 路径 `C:\course_files\_tmp\exp20_build\` 建工程后通过：布线后 **WNS +0.705 / TNS 0.000 / WHS +0.033 ns**（与 9 月记录一致，约束全满足），bit `cache_top.bit`（9 730 758 B，SHA256 `4AC57CA3…4CABD66`），已拷回 `_vivado\exp20\run_vivado\`。工程脚本 `run_vivado/build_all.tcl`（synth → impl → 布线后 `phys_opt_design` → 重写 bit）。
-- **上板（12-08 13:12 完成）**：接板后 JTAG 识别 `xc7a200t_0`，烧 `cache_top.bit` → **`=== PROGRAM DONE ===` + `End of startup status: HIGH`**；板卡现象：数码管从 `00` 数到 **`ff` 停住**（约 4 s，复位 Y3），即 exp20 全 PASS。烧写 tcl 临时放在 `C:\course_files\_tmp\flash_bit.tcl`（工作区按 §八 不保留上板脚本）。
-  - 坑：Vivado 2019.2 的 Tcl 读 UTF-8 脚本里的中文路径会乱码（`File ... not found`），**烧写时把 bit 先拷到 ASCII 路径**（本次 `C:\course_files\_tmp\cache_top_exp20.bit`）再 `PROGRAM.FILE`。
-- **exp20 的提交口径**：模块实验没有“上一实验 RTL”可继承，**不产生 exp19→20 patch**；提交物 = `myCPU/cache.v` + bit（专题六报告覆盖 exp20~23，最后合并写）。
+- **按 PPT 对齐后的设计**（`prj7/exp20/myCPU/cache.v`，重写；9 月超前版是 4 路轮询，已弃用）：
+  - **2 路组相联 × 256 组 × 16 B 行**（8 KB）：tag 20 / index 8 / offset 4；
+  - 存储按 PPT 第 6 页的 RAM 组织：每路一片 **{tag, V} 21 位**、两片 **64 位 data**（word0/1 与 word2/3）、一片 **1 位 Dirty**；lookup 同时读两路 tag/V；
+  - **写回 + 写分配**、**伪随机替换**（16 位 LFSR，PPT 第 14 页推荐）；被替换行先整行读进 128 位寄存器再写回，refill 先用等宽 MissFillBuffer 收齐再一次性写入；
+  - **硬件初始化**（PPT 第 15 页推荐）：复位后由初始化序列遍历 512 个 {set, way} 条目，复用 refill 的 tag/V+Dirty 写口清 0，完成才放行访存——**按复位 = 冷启动**；
+  - CPU 侧 1 拍 `valid/addr_ok` 握手 + 单拍 `data_ok`；访存侧 4 拍读填充 + 单笔 128 位写回。
+  - 为什么不是 4 路：PPT 的 2 路 × 128 组只是"RAM 组织方案"的示例，没写死路数；但 exp20 平台每组写 4 个 tag，**只有路数 < 4 才会真正触发替换与写回**（4 路下 `replace_wrong` 成了死代码）。组数取 256 是为对齐平台的 8 位 index。
+- **仿真（Vivado xsim）**：`prj7/logs/exp20_xsim_2way_20261208.log`：**256/256 index PASS**，`$finish` 349495 ns（含初始化与替换/写回）；复位重跑 `exp20_xsim_2way_reset_replay_20261208.log`：RUN1 348.1 µs 到 ff → 拉低复位 → RUN2 698.2 µs 再次到 ff **PASS**。
+  - 旧版（4 路）踩的坑：`valid/dirty` 只在 `initial` 清零，复位不初始化 → 第二次跑命中旧行、逐出脏行时写回地址的 tag 不在当前 index 的 4 个 tag 里，平台 `data_right` 永不成立 → `do_wr` 卡死（板卡现象：按复位后卡在 00）。第一次修复把清零写成独立 `always` 块，Vivado 判为多驱动、**把 valid/dirty 整个优化掉**（网表里 `valid_mem/dirty_mem` 0 个节点）；最终改为"初始化序列写同一写口"，才既综合正确又有复位语义。
+- **综合/实现**：仍需在 ASCII 路径 `C:\course_files\_tmp\exp20_build\` 建工程（含中文路径时 IP 综合崩 `TclStackFree`）：布线后 **WNS +6.757 / TNS 0.000 / WHS +0.069 ns**；资源 LUT 4199（3.14%）、LUTRAM 2784、FF 1163、BRAM 0；bit `cache_top.bit`（9 730 758 B，SHA256 `9D1DEB33…`），已拷回 `_vivado\exp20\run_vivado\`。
+- **上板（12-08 13:47:57）**：JTAG `xc7a200t_0`，烧 `cache_top.bit` → `=== PROGRAM DONE ===` + `End of startup status: HIGH`；板卡现象：数码管 00→ff 约 16 s，**按复位后重新从 00 数**（初始化序列约 10 µs）。
+  - 坑：Vivado Tcl 读 UTF-8 脚本里的中文路径会乱码（`File ... not found`），烧写先把 bit 拷到 ASCII 路径。
+- **提交口径**：模块实验没有"上一实验 RTL"可继承，**不产生 exp19→20 patch**；提交包 `patch/prj7_exp20_3.zip`（`prj7_3/{myCPU/cache.v, cache_top.bit}`），patch 目录待定。
