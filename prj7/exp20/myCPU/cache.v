@@ -94,7 +94,7 @@ reg [20:0] tagv_mem  [0:ENTRIES-1];   // {tag[19:0], V}
 reg [63:0] line_lo   [0:ENTRIES-1];   // {word1, word0}
 reg [63:0] line_hi   [0:ENTRIES-1];   // {word3, word2}
 reg        dirty_mem [0:ENTRIES-1];
-
+//不用定制的bank可能失去保护
 // 上电初值（综合成 RAM 的 INIT；运行期清理由下面的 init FSM 完成）
 integer init_i;
 initial begin
