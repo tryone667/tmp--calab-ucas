@@ -150,11 +150,11 @@ C:\course_files\2026_autumn\
 | tmpfig/ | `资料库\tmpfig/` | 板卡照片与调试临时件归档 |
 
 - 文档同步：本 README 已按课程口径重写；旧全量版（含官方包对照与 exp10~20 完成表）存于 `资料库\研讨-计算机体系结构_README_20260904历史版.md`；资料库索引见 `资料库\README.md`。
-- 外部镜像：`C:\simw\expNN` 仍在原英文路径（旧的 WSL iverilog 仿真镜像，2026-09-15 起停用，仅历史留档）；**Vivado 工程已于 2026-11-17 迁到本目录 `_vivado\expNN`**（原 `C:\vivado_prj` 已撤），课程主线仅 prj1/prj2 与之保持同步。
+- 外部镜像：旧 WSL iverilog 仿真镜像已于 2026-11-19 从 `C:\simw` 迁入 `C:\course_files\2026_autumn\资料库\simw_旧iverilog镜像_已停用\`（2026-09-15 起停用，仅历史留档）；**Vivado 工程已于 2026-11-17 迁到本目录 `_vivado\expNN`**（原 `C:\vivado_prj` 已撤），课程主线仅 prj1/prj2 与之保持同步。
 
 ## 六、外部环境约定与历史记录
 
-- Vivado：`C:\Application\Xilinx\Vivado\2019.2`（xc7a200tfbg676-1）；仿真镜像 `C:\simw\expNN`；Vivado 工程与 bit `_vivado\expNN`。
+- Vivado：`C:\Application\Xilinx\Vivado\2019.2`（xc7a200tfbg676-1）；license `C:\Application\vivado\vivado的lic文件\xilinx_ise_vivado.lic`（HOSTID=ANY/2037.05，安装包 2026-11-19 已删、license 保留）；旧仿真镜像 `..\资料库\simw_旧iverilog镜像_已停用\`；Vivado 工程与 bit `_vivado\expNN`。
 - 2026-09-02：exp1/exp6~9 全部完成综合+实现+bit，均已上板全 PASS（n1~n20，数码管 14000014 = 第 20 点）。
 - 2026-09-03~04：官方全套入库对照、exp10~20 超前完成（功能仿真全 PASS + bit），README 于 09-04 汇总重写（细节见历史版）。
 - 2026-09-08：确立“课程网站包为准”口径；官方包与超前内容归档 资料库；exp7 验收复跑 PASS（日志 `prj2/logs/exp7_acceptance_sim.log`）；验收专用副本目录已删除，提交包并入 `patch/`（见 §七）。
@@ -435,3 +435,19 @@ C:\course_files\2026_autumn\
   - **clz 单拍组合版**：源码只存在于 git 历史（35da262 加入、175c40 回退），工作区/资料库/Vivado 工程树内已无副本；保留失败日志 prj5/logs/exp14_vivado_20261102_fastdiv_wns-4.026.log 作证据；
   - 旧链提交包 patch/prj2_exp7_3_2024K8009929018_old20260908.zip。
 - **patch 里有没有 clz 失败场景**：没有。10 份 patch 中只有 exp13_to_exp14.patch（6 处 clz，均为流水化 SHIFT/LOAD/ITER）与 exp14_to_exp15.patch（1 处，仅头部注释提到“pipelined clz fast path”）；其余 0 处。失败的单拍组合版从未进入任何 patch，跑通的流水化版不算。
+
+## 二十八、2026-12-08：prj7（exp20~23）发布、exp20 Cache 模块仿真与 bit
+
+- **拉仓库（12-08 12:50）**：origin 新增两个提交 `67f3b82 Create prj6`、`010d6a5 prj6`（作者 Gsbt，组内同学），内容 = `prj6/exp19`：myCPU 集成 TLB（新增 `tlb.v`）、`exp16_to_exp19.patch`（588 行）、单测 `tests/tlb_tb.v` / `run_tlb.tcl` 与两份 Vivado 日志；本地已 fast-forward 至 `010d6a5`。拉取前 `~/.ssh/config` 首字节带 UTF-8 BOM，`git pull` 报 `Bad configuration option: \357\273\277host`；本次用 `ssh -F <无 BOM 临时副本>` 绕过，**未改用户 `.ssh/config`**。
+- **新包入库（prj7 = exp20~23）**：`ref/课程发布包/` 新增 `exp20.zip`~`exp23.zip`（课程网站 12-08 下载），顺带把 prj6 口径的 `exp17/18/19.zip` 也补进 `ref/`。exp20 = **Cache 模块设计**（module_cache，非 func 测试、单独开发）；exp21/22/23 = CPU 集成指令 Cache / 数据 Cache / CACOP。
+- **exp20 包内容**（11 KB，5 个文件）：`rtl/cache_top.v`（自检测试平台 + 数码管显示）、`testbench/testbench.v`、`constraints/cache_top.xdc`、`rtl/xilinx_ip/clk_pll.xci`（100 MHz 输入 / 50 MHz 输出）、`run_vivado/create_project.tcl`（显式加入 `myCPU/cache.v`）。要写的就是 `cache.v`。
+  - 测试平台语义：4 way × 256 set × 16 B 行；`test_index` 从 00 扫到 ff，每个 set 写 4 个同 index 不同 tag 的行（tag/data 由 `pseudo_random_23` 生成），第 4 个 word 只用 `wstrb=0111`（留 byte3=0xff 验字节使能）；写阶段“内存”回读恒为 `32'hffffffff`，读阶段再逐行读回比对；失败判据为 `replace_wrong`（写回数据不符）与 `cacheres_wrong`（读数据不符）。
+  - 判据：仿真 `index ff finished` + `----PASS!!!`；板卡数码管停在 `ff`。
+- **与超前版的关系**：`资料库\prj3_7_超前实验_未发布\prj7\exp20` 的 `cache_verify/rtl/cache_top.v`、`testbench.v`、`xdc`、`clk_pll.xci` 与新包**逐字节相同**（只有 `create_project.tcl` 的 cache.v 相对路径不同），因此直接复用 9 月自己写的 `cache.v`（8577 B：4-way/256-set、写回 + 写分配、轮询替换、1 拍 `valid`/`addr_ok` 握手、访存侧 4 拍行填充 + 单笔 128 位写回），只做两处 Verilog-2001 适配（`for (integer w=…)` 改为先声明 `integer w`，否则 xvlog 默认 Verilog 模式报 VRFC 10-2019）。
+- **工作副本**：`prj7/exp20/{myCPU/cache.v, rtl/, testbench/, run_vivado/, sim_stub/clk_pll_sim.v}`；`create_project.tcl` 里 cache.v 路径按本仓库布局改为 `../myCPU/cache.v`（原包按官方 `mycpu_env/module_cache/exp20` 嵌套写的是 `../../../myCPU/cache.v`）。
+- **仿真（Vivado xsim，两条路都跑）**：
+  1. 直接 `xvlog/xelab/xsim -R`，PLL 用 `sim_stub/clk_pll_sim.v` 旁路（仿真不跑 MMCM）：**256/256 index 全 PASS**，`$finish` 278495 ns，日志 `prj7/logs/exp20_xsim_20261208.log`。
+  2. 工程流（真 `clk_pll` IP）：`launch_simulation` 自动 tb 只跑 1000 ns（§4.2 老坑），用 `xsim tb_top_behav -tclbatch runall.tcl`（`run -all`）跑完：**PASS**，`$finish` 554975 ns（PLL 锁定多耗约 0.28 ms），日志 `prj7/logs/exp20_xsim_project_20261208.log`。
+- **综合/实现（12-08 12:56~12:59）**：**不能在含中文的仓库路径里跑**——工程建在 `_vivado\exp20` 时 IP 综合 `clk_pll_synth_1` 崩在 `TclStackFree: incorrect freePtr. Call out of sequence?`（Vivado 2019.2 对非 ASCII 路径的已知问题）；改在 ASCII 路径 `C:\course_files\_tmp\exp20_build\` 建工程后通过：布线后 **WNS +0.705 / TNS 0.000 / WHS +0.033 ns**（与 9 月记录一致，约束全满足），bit `cache_top.bit`（9 730 758 B，SHA256 `4AC57CA3…4CABD66`），已拷回 `_vivado\exp20\run_vivado\`。工程脚本 `run_vivado/build_all.tcl`（synth → impl → 布线后 `phys_opt_design` → 重写 bit）。
+- **上板**：12-08 13:00 探 JTAG（`connect_hw_server`）无 target（板未上电/线未接）；接板上电后烧 `_vivado\exp20\run_vivado\cache_top.bit`，烧写 tcl 临时放 `C:\course_files\_tmp\flash_bit.tcl`（工作区按 §八 不保留上板脚本）。
+- **exp20 的提交口径**：模块实验没有“上一实验 RTL”可继承，**不产生 exp19→20 patch**；提交物 = `myCPU/cache.v` + bit（专题六报告覆盖 exp20~23，最后合并写）。

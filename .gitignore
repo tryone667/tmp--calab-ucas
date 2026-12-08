@@ -28,3 +28,7 @@ webtalk*
 *.bak*
 # Vivado 工程树（2026-11-17 从 C:\vivado_prj 迁入；本地-only，不入库）
 /_vivado/
+# prj7/exp20 课程包内容（按 ref 课程发布包本地补齐，不入库）
+prj7/exp20/rtl/
+prj7/exp20/testbench/
+prj7/exp20/run_vivado/
