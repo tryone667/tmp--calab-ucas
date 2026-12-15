@@ -511,3 +511,10 @@ ef_sc → 7 → 8 → 9 →（10+11 合并）→ 12 → 13 → 14 → 15 → 16�
   - `patch/mycpu_exp21_vs_exp19.patch`（15 529 B，`diff --git a/myCPU/...`；已验证：对 exp19 的 myCPU 干净 apply 后，icache.v / mycpu_top.v 与工作区逐字节一致）；
   - `soc_lite_top.bit`（9 730 761 B，SHA256 `3FCBE2FC…`，即 33.33 MHz 收敛版，16:32 上板的那块）。
   - 提交前用最终源码重跑了一次完整仿真：n1~n72 全 PASS，`$finish` 6,069,225 ns（日志 `prj7/logs/exp21_xsim_final_20261215.log`）；icache.v 该日仅改了注释（32 B→64 B、8 拍→16 拍、256→128 拍）与 LF 行尾，逻辑未动；bit 是注释修改前由同一逻辑综合的。
+- **2026-12-15 17:00 改 VIPT（老师要求）**：`icache.v` 端口由 `cpu_addr` 拆成 `cpu_vaddr`（来自取指 `npc`）/`cpu_paddr`（TLB 翻译后的 `fetch_paddr`）：
+  - **index/offset 用虚拟地址**（`req_vaddr[11:6]` / `[5:2]`），**tag 和整行突发读的地址用物理地址**（`req_paddr[31:12]` / `line_base = {cpu_paddr[31:6],6'b0}`）；
+  - index 位 [11:6] 全部在 4 KB 页内，与物理地址的 [11:6] 天然相同，所以不会出现同义项（synonym）问题；
+  - 命中判定仍是接收拍比较（虚拟 index 选 set、物理 tag 比较）；替换/初始化/突发不变。
+  - 仿真：n1~n72 全 PASS，`$finish` 6,069,225 ns（与 PIPT 版一致）。
+  - 33.33 MHz 重建：**WNS +0.333 / WHS +0.038 ns**；17:00:04 已烧板（`PROGRAM DONE`，startup HIGH）。
+  - 提交包已按 VIPT 重打：`patch/prj7_exp21_3.zip`（791 051 B，SHA256 `7AD1E26A…`；桌面同步）；`mycpu_exp21_vs_exp19.patch` 384 行（apply 验证一致）；`soc_lite_top.bit` SHA256 `498192D2…`。

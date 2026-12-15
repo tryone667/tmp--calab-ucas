@@ -1,6 +1,8 @@
 // ============================================================================
-//  icache.v -- exp21 指令 Cache（只读，PIPT，64 B 行 + 突发整行填充）
+//  icache.v -- exp21 指令 Cache（只读，VIPT，64 B 行 + 突发整行填充）
 // ----------------------------------------------------------------------------
+//  * VIPT：index/offset 用虚拟地址（fetch 的 npc），tag 用物理地址（TLB 翻译后的 fetch_paddr）
+//    index 位 [11:6] 全部落在页内（页内 offset 12 位），所以同一物理页不会出现不同 set 的同义项
 //  * 2 way × 64 组 × 64 B（8 KB），tag 20 / index 6 / offset 6
 //    一行 = 16 个 word，顺序取指 miss 率进一步降到 1/16
 //  * 命中 1 拍返回（接收拍就对 CPU 地址做 tag 比较，下一拍 data_ok）
@@ -15,7 +17,8 @@ module icache(
 
     // ---- CPU 侧（取指引擎）----------------------------------------------
     input  wire        cpu_req,
-    input  wire [31:0] cpu_addr,
+    input  wire [31:0] cpu_vaddr,   // 虚拟地址：index/offset（VI）
+    input  wire [31:0] cpu_paddr,   // 物理地址：tag/内存读（PT）
     output wire        cpu_addr_ok,
     output wire        cpu_data_ok,
     output wire [31:0] cpu_rdata,
@@ -62,8 +65,9 @@ end
 // 状态
 // ---------------------------------------------------------------------------
 reg [2:0]  st;
-reg [31:0] req_addr;
+reg [31:0] req_vaddr;
 reg [31:0] line_base;
+reg [31:0] req_paddr;
 reg [1:0]  way_sel;
 reg [WW-1:0] word_sel;
 reg [WW-1:0] beat;
@@ -75,9 +79,9 @@ reg        init_done;
 reg  [15:0] lfsr;
 wire        lfsr_fb = lfsr[15] ^ lfsr[13] ^ lfsr[12] ^ lfsr[10];
 
-wire [5:0]  req_index = req_addr[11:6];
-wire [19:0] req_tag   = req_addr[31:12];
-wire [WW-1:0] req_word = req_addr[5:2];
+wire [5:0]  req_index = req_vaddr[11:6];
+wire [19:0] req_tag   = req_paddr[31:12];
+wire [WW-1:0] req_word = req_vaddr[5:2];
 wire [6:0]  set_base  = {req_index, {WAYW{1'b0}}};
 
 // ---------------------------------------------------------------------------
@@ -128,7 +132,8 @@ assign cpu_rdata   = (st == S_INSTALL) ? fill_buf[word_sel*32 +: 32]
 always @(posedge clk) begin
     if (!resetn) begin
         st         <= S_IDLE;
-        req_addr   <= 32'b0;
+        req_vaddr  <= 32'b0;
+        req_paddr  <= 32'b0;
         line_base  <= 32'b0;
         way_sel    <= 2'd0;
         word_sel   <= {WW{1'b0}};
@@ -157,15 +162,16 @@ always @(posedge clk) begin
                     mem_req  <= 1'b0;
                     mem_line <= 1'b0;
                     if (cpu_req) begin
-                        req_addr <= cpu_addr;
-                        word_sel <= cpu_addr[5:2];
-                        if (hit_ok({cpu_addr[11:6], {WAYW{1'b0}}}, cpu_addr[31:12])) begin
-                            way_sel <= hit_way_of({cpu_addr[11:6], {WAYW{1'b0}}}, cpu_addr[31:12]);
+                        req_vaddr <= cpu_vaddr;
+                        req_paddr <= cpu_paddr;
+                        word_sel <= cpu_vaddr[5:2];
+                        if (hit_ok({cpu_vaddr[11:6], {WAYW{1'b0}}}, cpu_paddr[31:12])) begin
+                            way_sel <= hit_way_of({cpu_vaddr[11:6], {WAYW{1'b0}}}, cpu_paddr[31:12]);
                             st      <= S_HIT;
                         end
                         else begin
-                            way_sel   <= victim_sel({cpu_addr[11:6], {WAYW{1'b0}}});
-                            line_base <= {cpu_addr[31:6], 6'b0};
+                            way_sel   <= victim_sel({cpu_vaddr[11:6], {WAYW{1'b0}}});
+                            line_base <= {cpu_paddr[31:6], 6'b0};
                             beat      <= {WW{1'b0}};
                             st        <= S_FILL_REQ;
                         end
@@ -176,7 +182,7 @@ always @(posedge clk) begin
                     st <= S_IDLE;
                 end
 
-                // 发一次整行突发读（AR，len=7）
+                // 发一次整行突发读（AR，len=15）
                 S_FILL_REQ: begin
                     mem_req  <= 1'b1;
                     mem_line <= 1'b1;

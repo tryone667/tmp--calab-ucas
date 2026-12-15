@@ -1,12 +1,14 @@
 diff --git a/myCPU/icache.v b/myCPU/icache.v
 new file mode 100644
-index 0000000..17c0691
+index 0000000..9832d1d
 --- /dev/null
 +++ b/myCPU/icache.v
-@@ -0,0 +1,215 @@
+@@ -0,0 +1,221 @@
 +// ============================================================================
-+//  icache.v -- exp21 指令 Cache（只读，PIPT，64 B 行 + 突发整行填充）
++//  icache.v -- exp21 指令 Cache（只读，VIPT，64 B 行 + 突发整行填充）
 +// ----------------------------------------------------------------------------
++//  * VIPT：index/offset 用虚拟地址（fetch 的 npc），tag 用物理地址（TLB 翻译后的 fetch_paddr）
++//    index 位 [11:6] 全部落在页内（页内 offset 12 位），所以同一物理页不会出现不同 set 的同义项
 +//  * 2 way × 64 组 × 64 B（8 KB），tag 20 / index 6 / offset 6
 +//    一行 = 16 个 word，顺序取指 miss 率进一步降到 1/16
 +//  * 命中 1 拍返回（接收拍就对 CPU 地址做 tag 比较，下一拍 data_ok）
@@ -21,7 +23,8 @@ index 0000000..17c0691
 +
 +    // ---- CPU 侧（取指引擎）----------------------------------------------
 +    input  wire        cpu_req,
-+    input  wire [31:0] cpu_addr,
++    input  wire [31:0] cpu_vaddr,   // 虚拟地址：index/offset（VI）
++    input  wire [31:0] cpu_paddr,   // 物理地址：tag/内存读（PT）
 +    output wire        cpu_addr_ok,
 +    output wire        cpu_data_ok,
 +    output wire [31:0] cpu_rdata,
@@ -68,8 +71,9 @@ index 0000000..17c0691
 +// 状态
 +// ---------------------------------------------------------------------------
 +reg [2:0]  st;
-+reg [31:0] req_addr;
++reg [31:0] req_vaddr;
 +reg [31:0] line_base;
++reg [31:0] req_paddr;
 +reg [1:0]  way_sel;
 +reg [WW-1:0] word_sel;
 +reg [WW-1:0] beat;
@@ -81,9 +85,9 @@ index 0000000..17c0691
 +reg  [15:0] lfsr;
 +wire        lfsr_fb = lfsr[15] ^ lfsr[13] ^ lfsr[12] ^ lfsr[10];
 +
-+wire [5:0]  req_index = req_addr[11:6];
-+wire [19:0] req_tag   = req_addr[31:12];
-+wire [WW-1:0] req_word = req_addr[5:2];
++wire [5:0]  req_index = req_vaddr[11:6];
++wire [19:0] req_tag   = req_paddr[31:12];
++wire [WW-1:0] req_word = req_vaddr[5:2];
 +wire [6:0]  set_base  = {req_index, {WAYW{1'b0}}};
 +
 +// ---------------------------------------------------------------------------
@@ -134,7 +138,8 @@ index 0000000..17c0691
 +always @(posedge clk) begin
 +    if (!resetn) begin
 +        st         <= S_IDLE;
-+        req_addr   <= 32'b0;
++        req_vaddr  <= 32'b0;
++        req_paddr  <= 32'b0;
 +        line_base  <= 32'b0;
 +        way_sel    <= 2'd0;
 +        word_sel   <= {WW{1'b0}};
@@ -163,15 +168,16 @@ index 0000000..17c0691
 +                    mem_req  <= 1'b0;
 +                    mem_line <= 1'b0;
 +                    if (cpu_req) begin
-+                        req_addr <= cpu_addr;
-+                        word_sel <= cpu_addr[5:2];
-+                        if (hit_ok({cpu_addr[11:6], {WAYW{1'b0}}}, cpu_addr[31:12])) begin
-+                            way_sel <= hit_way_of({cpu_addr[11:6], {WAYW{1'b0}}}, cpu_addr[31:12]);
++                        req_vaddr <= cpu_vaddr;
++                        req_paddr <= cpu_paddr;
++                        word_sel <= cpu_vaddr[5:2];
++                        if (hit_ok({cpu_vaddr[11:6], {WAYW{1'b0}}}, cpu_paddr[31:12])) begin
++                            way_sel <= hit_way_of({cpu_vaddr[11:6], {WAYW{1'b0}}}, cpu_paddr[31:12]);
 +                            st      <= S_HIT;
 +                        end
 +                        else begin
-+                            way_sel   <= victim_sel({cpu_addr[11:6], {WAYW{1'b0}}});
-+                            line_base <= {cpu_addr[31:6], 6'b0};
++                            way_sel   <= victim_sel({cpu_vaddr[11:6], {WAYW{1'b0}}});
++                            line_base <= {cpu_paddr[31:6], 6'b0};
 +                            beat      <= {WW{1'b0}};
 +                            st        <= S_FILL_REQ;
 +                        end
@@ -182,7 +188,7 @@ index 0000000..17c0691
 +                    st <= S_IDLE;
 +                end
 +
-+                // 发一次整行突发读（AR，len=7）
++                // 发一次整行突发读（AR，len=15）
 +                S_FILL_REQ: begin
 +                    mem_req  <= 1'b1;
 +                    mem_line <= 1'b1;
@@ -220,7 +226,7 @@ index 0000000..17c0691
 +
 +endmodule
 diff --git a/myCPU/mycpu_top.v b/myCPU/mycpu_top.v
-index 3bdc81a..f7c7727 100644
+index 3bdc81a..b78e7b9 100644
 --- a/myCPU/mycpu_top.v
 +++ b/myCPU/mycpu_top.v
 @@ -93,6 +93,10 @@ wire [31:0] inst_sram_wdata;
@@ -307,17 +313,18 @@ index 3bdc81a..f7c7727 100644
  
  // Drain older instructions before changing address-space state or taking a trap.
  wire mmu_csr_write = inst_csr_wr && (csr_addr==0 || csr_addr==14'h10 ||
-@@ -925,6 +939,23 @@ wire [31:0] data_paddr = !paging ? id_mem_addr :
+@@ -925,6 +939,24 @@ wire [31:0] data_paddr = !paging ? id_mem_addr :
      s1_ps==6'd22 ? {s1_ppn[19:10],id_mem_addr[21:0]} : {s1_ppn,id_mem_addr[11:0]};
  wire fetch_adef = |npc[1:0] || (fetch_map && current_plv==3 && npc[31]);
  wire fetch_fault = fetch_adef || (fetch_map && (!s0_found || !s0_v || current_plv>s0_plv));
 +
-+// ---- exp21: instruction cache between the fetch engine and the SRAM/AXI port
++// ---- exp21: instruction cache (VIPT) between the fetch engine and the SRAM/AXI port
 +icache u_icache(
 +    .clk         (clk),
 +    .resetn      (resetn),
 +    .cpu_req     (if_fetch_issue && !fetch_fault),
-+    .cpu_addr    (fetch_paddr),
++    .cpu_vaddr   (npc),          // VIPT: 虚拟地址做 index/offset
++    .cpu_paddr   (fetch_paddr),  // VIPT: 物理地址做 tag/内存读
 +    .cpu_addr_ok (ic_addr_ok),
 +    .cpu_data_ok (ic_data_ok),
 +    .cpu_rdata   (ic_rdata),
@@ -331,7 +338,7 @@ index 3bdc81a..f7c7727 100644
  wire [5:0] fetch_ecode = fetch_adef ? 6'd8 : !s0_found ? 6'd63 : !s0_v ? 6'd3 : 6'd7;
  wire data_adem = data_map && current_plv==3 && id_mem_addr[31];
  wire data_tlb_fault = data_map && (!s1_found || !s1_v || current_plv>s1_plv || (mem_we && !s1_d));
-@@ -1241,6 +1272,7 @@ reg  [1:0]  rd_st;        // 0 idle, 1 AR pending, 2 waiting for the R beat
+@@ -1241,6 +1273,7 @@ reg  [1:0]  rd_st;        // 0 idle, 1 AR pending, 2 waiting for the R beat
  reg         rd_is_if;     // current read is an IF fetch
  reg         rd_discard;   // IF fetch flushed while its AR was pending
  reg  [31:0] rd_addr;      // address latched when the read started
@@ -339,7 +346,7 @@ index 3bdc81a..f7c7727 100644
  
  wire rd_idle   = (rd_st == 2'd0);
  wire rd_ar_ok  = (rd_st == 2'd1);
-@@ -1255,6 +1287,7 @@ always @(posedge clk) begin
+@@ -1255,6 +1288,7 @@ always @(posedge clk) begin
          rd_is_if   <= 1'b0;
          rd_discard <= 1'b0;
          rd_addr    <= 32'b0;
@@ -347,7 +354,7 @@ index 3bdc81a..f7c7727 100644
      end
      else begin
          // start: drive ARVALID with the latched transaction address
-@@ -1263,6 +1296,7 @@ always @(posedge clk) begin
+@@ -1263,6 +1297,7 @@ always @(posedge clk) begin
              rd_is_if   <= if_ar_start;
              rd_discard <= 1'b0;
              rd_addr    <= if_ar_start ? inst_sram_addr : data_sram_addr;
@@ -355,7 +362,7 @@ index 3bdc81a..f7c7727 100644
          end
          // AR accepted -> wait for the single-beat R response
          if (rd_ar_ok && arready) rd_st <= 2'd2;
-@@ -1325,7 +1359,7 @@ end
+@@ -1325,7 +1360,7 @@ end
  // ---------------- AXI master output drive -----------------------------------
  assign arid    = 4'd0;
  assign araddr  = rd_addr;
@@ -364,7 +371,7 @@ index 3bdc81a..f7c7727 100644
  assign arsize  = rd_is_if ? 3'b010 : {1'b0, data_sram_size};
  assign arburst = 2'b01;    // INCR
  assign arlock  = 2'b00;
-@@ -1354,8 +1388,8 @@ assign bready  = wr_b_wait;
+@@ -1354,8 +1389,8 @@ assign bready  = wr_b_wait;
  
  // ---------------- virtual handshake back to the pipeline --------------------
  assign inst_sram_addr_ok = rd_ar_ok && arready && rd_is_if && !rd_discard;

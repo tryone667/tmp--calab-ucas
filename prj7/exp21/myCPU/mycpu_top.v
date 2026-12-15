@@ -940,12 +940,13 @@ wire [31:0] data_paddr = !paging ? id_mem_addr :
 wire fetch_adef = |npc[1:0] || (fetch_map && current_plv==3 && npc[31]);
 wire fetch_fault = fetch_adef || (fetch_map && (!s0_found || !s0_v || current_plv>s0_plv));
 
-// ---- exp21: instruction cache between the fetch engine and the SRAM/AXI port
+// ---- exp21: instruction cache (VIPT) between the fetch engine and the SRAM/AXI port
 icache u_icache(
     .clk         (clk),
     .resetn      (resetn),
     .cpu_req     (if_fetch_issue && !fetch_fault),
-    .cpu_addr    (fetch_paddr),
+    .cpu_vaddr   (npc),          // VIPT: 虚拟地址做 index/offset
+    .cpu_paddr   (fetch_paddr),  // VIPT: 物理地址做 tag/内存读
     .cpu_addr_ok (ic_addr_ok),
     .cpu_data_ok (ic_data_ok),
     .cpu_rdata   (ic_rdata),
