@@ -518,3 +518,4 @@ ef_sc → 7 → 8 → 9 →（10+11 合并）→ 12 → 13 → 14 → 15 → 16�
   - 仿真：n1~n72 全 PASS，`$finish` 6,069,225 ns（与 PIPT 版一致）。
   - 33.33 MHz 重建：**WNS +0.333 / WHS +0.038 ns**；17:00:04 已烧板（`PROGRAM DONE`，startup HIGH）。
   - 提交包已按 VIPT 重打：`patch/prj7_exp21_3.zip`（791 051 B，SHA256 `7AD1E26A…`；桌面同步）；`mycpu_exp21_vs_exp19.patch` 384 行（apply 验证一致）；`soc_lite_top.bit` SHA256 `498192D2…`。
+- **2026-12-15 18:40 提交包定稿**：仅修 mycpu_top.v 两处注释（rd_len 说明 4-beat→64B/ARLEN=15；R 等待注释改为单拍/突发），逻辑未动；patch 重生成（387 行），zip 重打（791115 B，SHA256 `192E48A180941C92…`），bit 不变。

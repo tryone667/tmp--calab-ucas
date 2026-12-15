@@ -1273,7 +1273,7 @@ reg  [1:0]  rd_st;        // 0 idle, 1 AR pending, 2 waiting for the R beat
 reg         rd_is_if;     // current read is an IF fetch
 reg         rd_discard;   // IF fetch flushed while its AR was pending
 reg  [31:0] rd_addr;      // address latched when the read started
-reg  [ 7:0] rd_len;       // ARLEN: 0 = single beat, 3 = 4-beat IF line refill
+reg  [ 7:0] rd_len;       // ARLEN: 0 = single beat, 15 = 64B IF line refill
 
 wire rd_idle   = (rd_st == 2'd0);
 wire rd_ar_ok  = (rd_st == 2'd1);
@@ -1299,7 +1299,7 @@ always @(posedge clk) begin
             rd_addr    <= if_ar_start ? inst_sram_addr : data_sram_addr;
             rd_len     <= (if_ar_start && if_line_req) ? 8'd15 : 8'd0;
         end
-        // AR accepted -> wait for the single-beat R response
+        // AR accepted -> wait for the R beat(s): single beat (EX) or burst (IF line)
         if (rd_ar_ok && arready) rd_st <= 2'd2;
         // R response retired
         if (rd_r_wait && rvalid && rlast) rd_st <= 2'd0;
