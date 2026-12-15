@@ -506,3 +506,8 @@ ef_sc → 7 → 8 → 9 →（10+11 合并）→ 12 → 13 → 14 → 15 → 16�
   - **总结**：exp19 CPU 把地址生成/例外/TLB 查找/重定向全放在 ID 组合完成，靠加 stall 修不干净；要收敛必须把这些挪到 EX（或加流水级），属于 CPU 结构重构，不是 cache 或局部补丁能解决的。临时可行方案：降频（约 33 MHz）或接受 50 MHz 时序违例。
 - **2026-12-15 16:30 降频到 33.33 MHz 收时序 + 上板**：只改 `soc_verify/soc_axi/rtl/xilinx_ip/clk_pll/clk_pll.xci` 的 `CLKOUT1_REQUESTED_OUT_FREQ`（50 → 33.333），RTL 一行没动。重建结果：**WNS +0.676 / TNS 0.000 / WHS +0.039 ns**（时序收敛）、bit `impl_1/soc_lite_top.bit`（9 730 761 B，SHA256 `3FCBE2FC…`）；**16:32:52 已烧板**（`DEVICE=xc7a200t_0`，`PROGRAM DONE`，startup HIGH）。板子现在跑的是 n1~n72 的 SoC 测试镜像（`func/obj/inst_ram.coe` 编进 axi_ram）。板钟 33.33 MHz，整机时间约为 50 MHz 设计的 1.5 倍。
 - **2026-12-15 16:42 上板结果**：数码管停在 **48**（= 0x48 = 十进制 72）。按 `start.S`，num_data = `(测试号<<24)|得分`，72 正是 exp21 的 `TEST_NUM`（TEST1*20+TEST2*16+TEST3*10+TEST4*1+TEST5*11+TEST6*12+TEST7*2 = 72），说明 72 个测试全部跑完；若全过，数码管应为 **0x48000048**（高字节测试号 72、低字节得分 72），且 `test_end` 判定 `s0==TEST_NUM` 成功时 `led_rg0/led_rg1` 写 1（绿），失败写 2（红）。旧仿真日志可对照：tb 在 confreg_num[31:24] 从 1 递增到 72 时逐项打印 `Number 8'dNN PASS`。
+- **2026-12-15 17:00 exp21 提交包**：`patch/prj7_exp21_3.zip`（798 769 B，SHA256 `1D52CF49…`；同副本在桌面），顶层 `prj7_exp21_3/`：
+  - `myCPU/`：alu.v、icache.v（7 636 B）、mycpu_top.v、regfile.v、tlb.v、tools.v；
+  - `patch/mycpu_exp21_vs_exp19.patch`（15 529 B，`diff --git a/myCPU/...`；已验证：对 exp19 的 myCPU 干净 apply 后，icache.v / mycpu_top.v 与工作区逐字节一致）；
+  - `soc_lite_top.bit`（9 730 761 B，SHA256 `3FCBE2FC…`，即 33.33 MHz 收敛版，16:32 上板的那块）。
+  - 提交前用最终源码重跑了一次完整仿真：n1~n72 全 PASS，`$finish` 6,069,225 ns（日志 `prj7/logs/exp21_xsim_final_20261215.log`）；icache.v 该日仅改了注释（32 B→64 B、8 拍→16 拍、256→128 拍）与 LF 行尾，逻辑未动；bit 是注释修改前由同一逻辑综合的。

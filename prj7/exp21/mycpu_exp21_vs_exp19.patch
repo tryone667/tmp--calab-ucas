@@ -1,0 +1,377 @@
+diff --git a/myCPU/icache.v b/myCPU/icache.v
+new file mode 100644
+index 0000000..17c0691
+--- /dev/null
++++ b/myCPU/icache.v
+@@ -0,0 +1,215 @@
++// ============================================================================
++//  icache.v -- exp21 指令 Cache（只读，PIPT，64 B 行 + 突发整行填充）
++// ----------------------------------------------------------------------------
++//  * 2 way × 64 组 × 64 B（8 KB），tag 20 / index 6 / offset 6
++//    一行 = 16 个 word，顺序取指 miss 率进一步降到 1/16
++//  * 命中 1 拍返回（接收拍就对 CPU 地址做 tag 比较，下一拍 data_ok）
++//  * 缺失时一次「整行突发读」（16 拍数据，ARLEN=15）
++//  * 复位后 128 拍硬件初始化，清 tag 和 valid
++// ============================================================================
++`timescale 1ns/1ps
++
++module icache(
++    input  wire        clk,
++    input  wire        resetn,
++
++    // ---- CPU 侧（取指引擎）----------------------------------------------
++    input  wire        cpu_req,
++    input  wire [31:0] cpu_addr,
++    output wire        cpu_addr_ok,
++    output wire        cpu_data_ok,
++    output wire [31:0] cpu_rdata,
++
++    // ---- 访存侧（整行突发读）--------------------------------------------
++    output reg         mem_req,
++    output reg         mem_line,      // 1 = 整行突发读
++    output reg  [31:0] mem_addr,
++    input  wire        mem_addr_ok,
++    input  wire        mem_data_ok,   // 每个数据拍给一次
++    input  wire [31:0] mem_rdata
++);
++
++localparam WAYS    = 2;
++localparam WAYW    = 1;
++localparam LINE_W  = 512;             // 64 B = 16 word
++localparam WPB     = 16;              // words per line
++localparam WW      = 4;               // log2(WPB)
++localparam SETS    = 64;
++localparam ENTRIES = SETS * WAYS;
++localparam [9:0] INIT_LAST = ENTRIES - 1;
++
++localparam [2:0] S_IDLE      = 3'd0;
++localparam [2:0] S_HIT       = 3'd1;
++localparam [2:0] S_FILL_REQ  = 3'd2;
++localparam [2:0] S_FILL_WAIT = 3'd3;
++localparam [2:0] S_INSTALL   = 3'd4;
++
++// ---------------------------------------------------------------------------
++// 存储
++// ---------------------------------------------------------------------------
++reg [20:0]       tagv_mem [0:ENTRIES-1];   // {tag, V}
++reg [LINE_W-1:0] line_mem [0:ENTRIES-1];
++
++integer init_i;
++initial begin
++    for (init_i = 0; init_i < ENTRIES; init_i = init_i + 1) begin
++        tagv_mem[init_i] = 21'b0;
++        line_mem[init_i] = {LINE_W{1'b0}};
++    end
++end
++
++// ---------------------------------------------------------------------------
++// 状态
++// ---------------------------------------------------------------------------
++reg [2:0]  st;
++reg [31:0] req_addr;
++reg [31:0] line_base;
++reg [1:0]  way_sel;
++reg [WW-1:0] word_sel;
++reg [WW-1:0] beat;
++reg [LINE_W-1:0] fill_buf;
++
++reg [9:0]  init_ptr;
++reg        init_done;
++
++reg  [15:0] lfsr;
++wire        lfsr_fb = lfsr[15] ^ lfsr[13] ^ lfsr[12] ^ lfsr[10];
++
++wire [5:0]  req_index = req_addr[11:6];
++wire [19:0] req_tag   = req_addr[31:12];
++wire [WW-1:0] req_word = req_addr[5:2];
++wire [6:0]  set_base  = {req_index, {WAYW{1'b0}}};
++
++// ---------------------------------------------------------------------------
++// 查找 / 替换
++// ---------------------------------------------------------------------------
++function hit_ok(input [6:0] base, input [19:0] t);
++    integer k;
++    begin
++        hit_ok = 1'b0;
++        for (k = 0; k < WAYS; k = k + 1)
++            if (tagv_mem[base + k][0] && (tagv_mem[base + k][20:1] == t))
++                hit_ok = 1'b1;
++    end
++endfunction
++
++function [1:0] hit_way_of(input [6:0] base, input [19:0] t);
++    integer k;
++    begin
++        hit_way_of = 2'd0;
++        for (k = 0; k < WAYS; k = k + 1)
++            if (tagv_mem[base + k][0] && (tagv_mem[base + k][20:1] == t))
++                hit_way_of = k[1:0];
++    end
++endfunction
++
++function [1:0] victim_sel(input [6:0] base);
++    integer k;
++    begin
++        victim_sel = lfsr[0] ? 2'd1 : 2'd0;
++        for (k = 0; k < WAYS; k = k + 1)
++            if (!tagv_mem[base + k][0])
++                victim_sel = k[1:0];
++    end
++endfunction
++
++// ---------------------------------------------------------------------------
++// 输出
++// ---------------------------------------------------------------------------
++assign cpu_addr_ok = init_done && (st == S_IDLE) && cpu_req;
++assign cpu_data_ok = (st == S_HIT) || (st == S_INSTALL);
++assign cpu_rdata   = (st == S_INSTALL) ? fill_buf[word_sel*32 +: 32]
++                                       : ((st == S_HIT) ? line_mem[set_base + way_sel][word_sel*32 +: 32]
++                                                        : 32'b0);
++
++// ---------------------------------------------------------------------------
++// 主状态机
++// ---------------------------------------------------------------------------
++always @(posedge clk) begin
++    if (!resetn) begin
++        st         <= S_IDLE;
++        req_addr   <= 32'b0;
++        line_base  <= 32'b0;
++        way_sel    <= 2'd0;
++        word_sel   <= {WW{1'b0}};
++        beat       <= {WW{1'b0}};
++        fill_buf   <= {LINE_W{1'b0}};
++        init_ptr   <= 10'b0;
++        init_done  <= 1'b0;
++        lfsr       <= 16'hACE1;
++        mem_req    <= 1'b0;
++        mem_line   <= 1'b0;
++        mem_addr   <= 32'b0;
++    end
++    else begin
++        lfsr <= {lfsr[14:0], lfsr_fb};
++
++        if (!init_done) begin
++            tagv_mem[init_ptr] <= 21'b0;
++            init_ptr           <= init_ptr + 10'd1;
++            if (init_ptr == INIT_LAST)
++                init_done <= 1'b1;
++        end
++        else begin
++            case (st)
++                // 接收请求：直接对 CPU 地址判命中，下一拍即可返回数据
++                S_IDLE: begin
++                    mem_req  <= 1'b0;
++                    mem_line <= 1'b0;
++                    if (cpu_req) begin
++                        req_addr <= cpu_addr;
++                        word_sel <= cpu_addr[5:2];
++                        if (hit_ok({cpu_addr[11:6], {WAYW{1'b0}}}, cpu_addr[31:12])) begin
++                            way_sel <= hit_way_of({cpu_addr[11:6], {WAYW{1'b0}}}, cpu_addr[31:12]);
++                            st      <= S_HIT;
++                        end
++                        else begin
++                            way_sel   <= victim_sel({cpu_addr[11:6], {WAYW{1'b0}}});
++                            line_base <= {cpu_addr[31:6], 6'b0};
++                            beat      <= {WW{1'b0}};
++                            st        <= S_FILL_REQ;
++                        end
++                    end
++                end
++
++                S_HIT: begin
++                    st <= S_IDLE;
++                end
++
++                // 发一次整行突发读（AR，len=7）
++                S_FILL_REQ: begin
++                    mem_req  <= 1'b1;
++                    mem_line <= 1'b1;
++                    mem_addr <= line_base;
++                    if (mem_addr_ok) begin
++                        mem_req  <= 1'b0;
++                        mem_line <= 1'b0;
++                        beat     <= {WW{1'b0}};
++                        st       <= S_FILL_WAIT;
++                    end
++                end
++
++                // 收 16 拍数据
++                S_FILL_WAIT: begin
++                    if (mem_data_ok) begin
++                        fill_buf[beat*32 +: 32] <= mem_rdata;
++                        if (beat == WPB - 1)
++                            st <= S_INSTALL;
++                        else
++                            beat <= beat + 1'b1;
++                    end
++                end
++
++                S_INSTALL: begin
++                    line_mem[set_base + way_sel] <= fill_buf;
++                    tagv_mem[set_base + way_sel] <= {req_tag, 1'b1};
++                    st <= S_IDLE;
++                end
++
++                default: st <= S_IDLE;
++            endcase
++        end
++    end
++end
++
++endmodule
+diff --git a/myCPU/mycpu_top.v b/myCPU/mycpu_top.v
+index 3bdc81a..f7c7727 100644
+--- a/myCPU/mycpu_top.v
++++ b/myCPU/mycpu_top.v
+@@ -93,6 +93,10 @@ wire [31:0] inst_sram_wdata;
+ wire        inst_sram_addr_ok;
+ wire        inst_sram_data_ok;
+ wire [31:0] inst_sram_rdata;
++wire        if_line_req;   // 本次 IF 读是否为整行突发（来自 icache）
++wire        ic_addr_ok;
++wire        ic_data_ok;
++wire [31:0] ic_rdata;
+ 
+ wire        data_sram_req;
+ wire        data_sram_wr;
+@@ -125,9 +129,9 @@ reg  [31:0] if_pc;
+ reg  [31:0] if_inst;
+ 
+ wire if_fetch_issue   = !reset && !if_fetch_busy && !if_req_valid && !id_redirect;
+-wire if_fetch_accept  = if_fetch_issue && !fetch_fault && inst_sram_addr_ok;
++wire if_fetch_accept  = if_fetch_issue && !fetch_fault && ic_addr_ok;
+ wire if_fault_accept = if_fetch_issue && fetch_fault && rd_idle && wr_st==0;
+-wire if_fetch_dataok  = if_fetch_busy && inst_sram_data_ok;
++wire if_fetch_dataok  = if_fetch_busy && ic_data_ok;
+ // a redirect only takes effect when the redirecting instruction actually
+ // advances out of the IF/ID stage (same gate as excp_commit/ertn_commit)
+ wire redirect_flush   = id_redirect && id_ready_go && ex_allowin;
+@@ -137,11 +141,9 @@ wire if_allowin    = !if_valid || (if_ready_go && id_allowin);
+ wire if_word_to_if = if_req_valid && !id_redirect;
+ wire if_transfer   = if_word_to_if && if_allowin;
+ 
+-assign inst_sram_req    = if_fetch_issue && !fetch_fault;
+ assign inst_sram_wr     = 1'b0;
+ assign inst_sram_size   = 2'b10;
+ assign inst_sram_wstrb  = 4'b0000;
+-assign inst_sram_addr   = fetch_paddr;
+ assign inst_sram_wdata  = 32'b0;
+ 
+ always @(posedge clk) begin
+@@ -226,7 +228,7 @@ always @(posedge clk) begin
+     end
+     else begin
+         if (if_fault_accept) if_req_inst <= 32'b0;
+-        if (if_fetch_dataok && !if_fetch_discard) if_req_inst <= inst_sram_rdata;
++        if (if_fetch_dataok && !if_fetch_discard) if_req_inst <= ic_rdata;
+         if (if_allowin && if_word_to_if)          if_inst     <= if_req_inst;
+     end
+ end
+@@ -599,6 +601,17 @@ wire [31:0] id_rkd_value = fwd_ex_to_rkd  ? ex_alu_result :
+ wire rj_eq_rd    = (id_rj_value == id_rkd_value);
+ wire rj_lt_rd_s  = $signed(id_rj_value) < $signed(id_rkd_value);
+ wire rj_lt_rd_u  = (id_rj_value < id_rkd_value);
++// ---- branch/EX forward hazard: compare operands may come from EX ALU output.
++// Using that path combinationally (ALU -> fwd mux -> compare -> redirect -> npc CE)
++// is the longest path in the design, so stall one cycle and let MEM/WB forward.
++wire id_is_cmp_br  = inst_beq | inst_bne | inst_blt | inst_bge | inst_bltu | inst_bgeu;
++wire id_br_uses_rj = id_is_cmp_br | inst_jirl;
++wire id_br_uses_rkd= id_is_cmp_br;
++wire id_br_ex_hazard = if_valid && ex_valid && ex_gr_we && (ex_dest != 5'b0)
++                    && !ex_res_from_mem && !ex_alu_is_div
++                    && ( (id_br_uses_rj  && (ex_dest == rj))
++                      || (id_br_uses_rkd && (ex_dest == (src_reg_is_rd ? rd : rk))) );
++
+ wire br_taken = (   (inst_beq  && rj_eq_rd)
+                  || (inst_bne  && !rj_eq_rd)
+                  || (inst_blt  && rj_lt_rd_s)
+@@ -608,7 +621,7 @@ wire br_taken = (   (inst_beq  && rj_eq_rd)
+                  || inst_jirl
+                  || inst_bl
+                  || inst_b
+-                ) && if_valid && ~id_stall;
++                ) && if_valid && ~id_stall && ~id_br_ex_hazard;
+ wire [31:0] br_target;
+ assign br_target = (inst_beq || inst_bne || inst_blt || inst_bge
+                  || inst_bltu || inst_bgeu || inst_bl || inst_b) ? (if_pc + br_offs) :
+@@ -617,10 +630,11 @@ assign br_target = (inst_beq || inst_bne || inst_blt || inst_bge
+ // ---- data hazard: stall while EX holds a result ID needs ----
+ //  1) EX load (data not back yet)
+ //  2) EX div/mod (multi-cycle, result valid only after it leaves EX)
+-wire id_stall = if_valid && ex_valid && ex_gr_we && (ex_dest != 5'b0)
++wire id_stall_base = if_valid && ex_valid && ex_gr_we && (ex_dest != 5'b0)
+              && (ex_res_from_mem || ex_alu_is_div)
+              && ( (id_uses_rj  && (ex_dest == rj))
+                || (id_uses_rkd && (ex_dest == (src_reg_is_rd ? rd : rk))) );
++wire id_stall = id_stall_base || id_br_ex_hazard;
+ 
+ // Drain older instructions before changing address-space state or taking a trap.
+ wire mmu_csr_write = inst_csr_wr && (csr_addr==0 || csr_addr==14'h10 ||
+@@ -925,6 +939,23 @@ wire [31:0] data_paddr = !paging ? id_mem_addr :
+     s1_ps==6'd22 ? {s1_ppn[19:10],id_mem_addr[21:0]} : {s1_ppn,id_mem_addr[11:0]};
+ wire fetch_adef = |npc[1:0] || (fetch_map && current_plv==3 && npc[31]);
+ wire fetch_fault = fetch_adef || (fetch_map && (!s0_found || !s0_v || current_plv>s0_plv));
++
++// ---- exp21: instruction cache between the fetch engine and the SRAM/AXI port
++icache u_icache(
++    .clk         (clk),
++    .resetn      (resetn),
++    .cpu_req     (if_fetch_issue && !fetch_fault),
++    .cpu_addr    (fetch_paddr),
++    .cpu_addr_ok (ic_addr_ok),
++    .cpu_data_ok (ic_data_ok),
++    .cpu_rdata   (ic_rdata),
++    .mem_req     (inst_sram_req),
++    .mem_line    (if_line_req),
++    .mem_addr    (inst_sram_addr),
++    .mem_addr_ok (inst_sram_addr_ok),
++    .mem_data_ok (inst_sram_data_ok),
++    .mem_rdata   (inst_sram_rdata)
++);
+ wire [5:0] fetch_ecode = fetch_adef ? 6'd8 : !s0_found ? 6'd63 : !s0_v ? 6'd3 : 6'd7;
+ wire data_adem = data_map && current_plv==3 && id_mem_addr[31];
+ wire data_tlb_fault = data_map && (!s1_found || !s1_v || current_plv>s1_plv || (mem_we && !s1_d));
+@@ -1241,6 +1272,7 @@ reg  [1:0]  rd_st;        // 0 idle, 1 AR pending, 2 waiting for the R beat
+ reg         rd_is_if;     // current read is an IF fetch
+ reg         rd_discard;   // IF fetch flushed while its AR was pending
+ reg  [31:0] rd_addr;      // address latched when the read started
++reg  [ 7:0] rd_len;       // ARLEN: 0 = single beat, 3 = 4-beat IF line refill
+ 
+ wire rd_idle   = (rd_st == 2'd0);
+ wire rd_ar_ok  = (rd_st == 2'd1);
+@@ -1255,6 +1287,7 @@ always @(posedge clk) begin
+         rd_is_if   <= 1'b0;
+         rd_discard <= 1'b0;
+         rd_addr    <= 32'b0;
++        rd_len     <= 8'd0;
+     end
+     else begin
+         // start: drive ARVALID with the latched transaction address
+@@ -1263,6 +1296,7 @@ always @(posedge clk) begin
+             rd_is_if   <= if_ar_start;
+             rd_discard <= 1'b0;
+             rd_addr    <= if_ar_start ? inst_sram_addr : data_sram_addr;
++            rd_len     <= (if_ar_start && if_line_req) ? 8'd15 : 8'd0;
+         end
+         // AR accepted -> wait for the single-beat R response
+         if (rd_ar_ok && arready) rd_st <= 2'd2;
+@@ -1325,7 +1359,7 @@ end
+ // ---------------- AXI master output drive -----------------------------------
+ assign arid    = 4'd0;
+ assign araddr  = rd_addr;
+-assign arlen   = 8'd0;
++assign arlen   = rd_len;
+ assign arsize  = rd_is_if ? 3'b010 : {1'b0, data_sram_size};
+ assign arburst = 2'b01;    // INCR
+ assign arlock  = 2'b00;
+@@ -1354,8 +1388,8 @@ assign bready  = wr_b_wait;
+ 
+ // ---------------- virtual handshake back to the pipeline --------------------
+ assign inst_sram_addr_ok = rd_ar_ok && arready && rd_is_if && !rd_discard;
+-assign inst_sram_data_ok = rd_r_wait && rvalid && rlast && rd_is_if
+-                         && !rd_discard;
++assign inst_sram_data_ok = rd_r_wait && rvalid && rd_is_if && !rd_discard &&
++                           ((rd_len == 8'd0) ? rlast : 1'b1);
+ assign inst_sram_rdata   = rdata;
+ assign data_sram_addr_ok = (rd_ar_ok && arready && !rd_is_if) ||
+                            (wr_aw_ok && awready);
