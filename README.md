@@ -520,3 +520,17 @@ ef_sc → 7 → 8 → 9 →（10+11 合并）→ 12 → 13 → 14 → 15 → 16�
   - 提交包已按 VIPT 重打：`patch/prj7_exp21_3.zip`（791 051 B，SHA256 `7AD1E26A…`；桌面同步）；`mycpu_exp21_vs_exp19.patch` 384 行（apply 验证一致）；`soc_lite_top.bit` SHA256 `498192D2…`。
 - **2026-12-15 18:40 提交包定稿**：仅修 mycpu_top.v 两处注释（rd_len 说明 4-beat→64B/ARLEN=15；R 等待注释改为单拍/突发），逻辑未动；patch 重生成（387 行），zip 重打（791115 B，SHA256 `192E48A180941C92…`），bit 不变。
 - **2026-12-15 18:35 再次烧板**：VIPT bit（SHA256 `498192D2…`）已重新 PROGRAM DONE（第一次因 GUI 占用 jsn1 锁失败，清掉旧 hw_server 后成功）。
+## 三十、2026-12-22：exp22 数据 Cache（D-Cache，n1~n72 PASS）
+
+- **工作区**：`C:\course_files\2026_autumn\_vivado_exp22\`（ASCII 路径；按 exp22 发布包解包，myCPU 以 exp21 为基线）。
+- **新增 `myCPU/dcache.v`**（2 way × 256 组 × 16 B = 8 KB，tag 20 / index 8 / offset 4）：
+  - VIPT：index/word 用 EX 带来的虚拟地址 `ex_vaddr`，tag / 缺失读内存用物理地址 `ex_paddr`；
+  - 写回（write-back）+ 写分配（write-allocate），每路一个 dirty 位；每 set 一个 LRU 位，优先空路、否则 LRU 替换；
+  - 缺失：脏 victim 先写回 4 个单字，再读回 4 个单字（4 拍），装行后返回；store miss 在装行时按 `wstrb` 合并；
+  - cacheable 判定：`paging && MAT==01`（DMW 用 `csr_dmw[5:4]`，TLB 用 `s1_mat`）；DA 模式 / MAT!=01 走 bypass；
+  - **不可缓存访问的一致性**：bypass 前先查 cache，命中则（脏行先写回）作废该行，再走总线——否则会读到旧缓存值（n71 就靠这个修好）；
+  - 复位后 512 拍清 tag/V/D，清完才收请求。
+- **`mycpu_top.v` 改动**：ID 里算 `data_cacheable` 并随指令锁进 EX（`ex_vaddr` / `ex_cacheable`）；在 EX 数据口与 AXI 数据通道之间插 `dcache`；适配器数据侧改用 `dmem_*`（数据请求由 dcache 发起，读仍是单拍）；指令 I-Cache 不动。
+- **仿真**：n1~n72 全 PASS，`$finish` **6,250,405 ns**，日志 `prj7/logs/exp22_xsim_20261222.log`。
+  - 坑：第一版在 n71 停在 handler 的 `GET_EXIMM`（PC 0x1c008004）：前面用 MAT=01 的映射缓存了 DATABASE 的旧值，后面用 DA 模式/不可缓存写改了内存，handler 再从缓存命中读到旧值；加“不可缓存访问命中缓存时先写回并作废”后通过。
+- 提交：`prj7/exp22/myCPU/`（含 dcache.v）；patch `prj7/exp22/mycpu_exp22_vs_exp21.patch`（573 行；已验证对 exp21 myCPU apply 后逐字节一致）。板子暂时不在，只做了仿真，未综合/烧板。
