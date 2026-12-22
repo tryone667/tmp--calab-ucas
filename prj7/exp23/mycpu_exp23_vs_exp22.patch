@@ -1,0 +1,344 @@
+diff --git a/myCPU/dcache.v b/myCPU/dcache.v
+index e416476..b8fe724 100644
+--- a/myCPU/dcache.v
++++ b/myCPU/dcache.v
+@@ -38,7 +38,14 @@ module dcache(
+     output reg  [31:0] mem_wdata,
+     input  wire        mem_addr_ok,
+     input  wire        mem_data_ok,
+-    input  wire [31:0] mem_rdata
++    input  wire [31:0] mem_rdata,
++
++    // ---- CACOP 维护（来自 CPU） -----------------------------------------
++    input  wire        cacop_valid,
++    input  wire [1:0]  cacop_op,      // 0=store tag, 1=index inv+wb, 2=hit inv+wb
++    input  wire [31:0] cacop_vaddr,
++    input  wire [31:0] cacop_paddr,
++    output reg         cacop_done
+ );
+ 
+ localparam WAYS    = 2;
+@@ -91,6 +98,7 @@ reg [19:0] wb_tag;
+ reg [1:0]  beat;
+ reg        mem_phase;      // 0 = 请求阶段（等 addr_ok），1 = 等 data_ok
+ reg        wb_for_bypass; // 正在为不可缓存访问做一致性写回
++reg        wb_for_cacop;  // 正在为 CACOP 写回脏行
+ reg [127:0] refill_buf;
+ 
+ reg [9:0]  init_ptr;
+@@ -174,6 +182,8 @@ always @(posedge clk) begin
+         beat          <= 2'd0;
+         mem_phase     <= 1'b0;
+         wb_for_bypass <= 1'b0;
++        wb_for_cacop  <= 1'b0;
++        cacop_done    <= 1'b0;
+         refill_buf    <= 128'b0;
+         init_ptr      <= 10'b0;
+         init_done     <= 1'b0;
+@@ -185,6 +195,7 @@ always @(posedge clk) begin
+         mem_wdata     <= 32'b0;
+     end
+     else begin
++        cacop_done <= 1'b0;
+         if (!init_done) begin
+             tagv_mem[init_ptr]  <= 21'b0;
+             dirty_mem[init_ptr] <= 1'b0;
+@@ -196,7 +207,70 @@ always @(posedge clk) begin
+             case (st)
+                 S_IDLE: begin
+                     mem_req <= 1'b0;
+-                    if (cpu_req) begin
++                    if (cacop_valid) begin
++                        req_vaddr <= cacop_vaddr;
++                        req_paddr <= cacop_paddr;
++                        if (cacop_op == 2'b10) begin
++                            // hit invalidate / writeback: 按物理 tag 命中
++                            if (hit_ok({cacop_vaddr[11:4], 1'b0}, cacop_paddr[31:12])) begin
++                                way_sel <= hit_way_of({cacop_vaddr[11:4], 1'b0}, cacop_paddr[31:12]);
++                                if (dirty_mem[{cacop_vaddr[11:4], 1'b0} + hit_way_of({cacop_vaddr[11:4], 1'b0}, cacop_paddr[31:12])]) begin
++                                    wb_for_cacop <= 1'b1;
++                                    wb_tag    <= tagv_mem[{cacop_vaddr[11:4], 1'b0} + hit_way_of({cacop_vaddr[11:4], 1'b0}, cacop_paddr[31:12])][20:1];
++                                    mem_req   <= 1'b1;
++                                    mem_wr    <= 1'b1;
++                                    mem_size  <= 2'd2;
++                                    mem_wstrb <= 4'b1111;
++                                    mem_addr  <= {tagv_mem[{cacop_vaddr[11:4], 1'b0} + hit_way_of({cacop_vaddr[11:4], 1'b0}, cacop_paddr[31:12])][20:1],
++                                                  cacop_vaddr[11:4], 2'd0, 2'b00};
++                                    mem_wdata <= line_mem[{cacop_vaddr[11:4], 1'b0} + hit_way_of({cacop_vaddr[11:4], 1'b0}, cacop_paddr[31:12])][31:0];
++                                    mem_phase <= 1'b0;
++                                    beat      <= 2'd0;
++                                    st        <= S_WB;
++                                end
++                                else begin
++                                    tagv_mem[{cacop_vaddr[11:4], 1'b0} + hit_way_of({cacop_vaddr[11:4], 1'b0}, cacop_paddr[31:12])] <= 21'b0;
++                                    dirty_mem[{cacop_vaddr[11:4], 1'b0} + hit_way_of({cacop_vaddr[11:4], 1'b0}, cacop_paddr[31:12])] <= 1'b0;
++                                    cacop_done <= 1'b1;
++                                end
++                            end
++                            else begin
++                                cacop_done <= 1'b1;   // 未命中，无事可做
++                            end
++                        end
++                        else begin
++                            // op0/op1：按 index/way 直接选取（way = VA[0], index = VA[11:4]）
++                            if (cacop_op == 2'b00) begin
++                                tagv_mem[{cacop_vaddr[11:4], cacop_vaddr[0]}]  <= 21'b0;
++                                dirty_mem[{cacop_vaddr[11:4], cacop_vaddr[0]}] <= 1'b0;
++                                cacop_done <= 1'b1;
++                            end
++                            else begin
++                                if (tagv_mem[{cacop_vaddr[11:4], cacop_vaddr[0]}][0] &&
++                                    dirty_mem[{cacop_vaddr[11:4], cacop_vaddr[0]}]) begin
++                                    way_sel   <= {1'b0, cacop_vaddr[0]};
++                                    wb_for_cacop <= 1'b1;
++                                    wb_tag    <= tagv_mem[{cacop_vaddr[11:4], cacop_vaddr[0]}][20:1];
++                                    mem_req   <= 1'b1;
++                                    mem_wr    <= 1'b1;
++                                    mem_size  <= 2'd2;
++                                    mem_wstrb <= 4'b1111;
++                                    mem_addr  <= {tagv_mem[{cacop_vaddr[11:4], cacop_vaddr[0]}][20:1],
++                                                  cacop_vaddr[11:4], 2'd0, 2'b00};
++                                    mem_wdata <= line_mem[{cacop_vaddr[11:4], cacop_vaddr[0]}][31:0];
++                                    mem_phase <= 1'b0;
++                                    beat      <= 2'd0;
++                                    st        <= S_WB;
++                                end
++                                else begin
++                                    tagv_mem[{cacop_vaddr[11:4], cacop_vaddr[0]}]  <= 21'b0;
++                                    dirty_mem[{cacop_vaddr[11:4], cacop_vaddr[0]}] <= 1'b0;
++                                    cacop_done <= 1'b1;
++                                end
++                            end
++                        end
++                    end
++                    else if (cpu_req) begin
+                         req_vaddr     <= cpu_vaddr;
+                         req_paddr     <= cpu_paddr;
+                         req_wr        <= cpu_wr;
+@@ -215,6 +289,7 @@ always @(posedge clk) begin
+                             way_sel <= hit_way_of(set_base, req_tag);
+                             if (dirty_mem[set_base + hit_way_of(set_base, req_tag)]) begin
+                                 wb_for_bypass <= 1'b1;
++                                wb_for_cacop  <= 1'b0;
+                                 wb_tag    <= tagv_mem[set_base + hit_way_of(set_base, req_tag)][20:1];
+                                 mem_req   <= 1'b1;
+                                 mem_wr    <= 1'b1;
+@@ -274,6 +349,7 @@ always @(posedge clk) begin
+                             dirty_mem[set_base + victim_sel(set_base, lru_mem[req_index])]) begin
+                             // 先把脏的 victim 写回
+                             wb_for_bypass <= 1'b0;
++                            wb_for_cacop  <= 1'b0;
+                             wb_tag    <= tagv_mem[set_base + victim_sel(set_base, lru_mem[req_index])][20:1];
+                             mem_req   <= 1'b1;
+                             mem_wr    <= 1'b1;
+@@ -310,7 +386,13 @@ always @(posedge clk) begin
+                         mem_phase <= 1'b0;
+                         if (beat == 2'd3) begin
+                             beat <= 2'd0;
+-                            if (wb_for_bypass) begin
++                            if (wb_for_cacop) begin
++                                tagv_mem[set_base + way_sel]  <= 21'b0;
++                                dirty_mem[set_base + way_sel] <= 1'b0;
++                                cacop_done <= 1'b1;
++                                st <= S_IDLE;
++                            end
++                            else if (wb_for_bypass) begin
+                                 tagv_mem[set_base + way_sel]  <= 21'b0;
+                                 dirty_mem[set_base + way_sel] <= 1'b0;
+                                 mem_req   <= 1'b1;
+diff --git a/myCPU/icache.v b/myCPU/icache.v
+index 9832d1d..c6959f7 100644
+--- a/myCPU/icache.v
++++ b/myCPU/icache.v
+@@ -29,7 +29,14 @@ module icache(
+     output reg  [31:0] mem_addr,
+     input  wire        mem_addr_ok,
+     input  wire        mem_data_ok,   // 每个数据拍给一次
+-    input  wire [31:0] mem_rdata
++    input  wire [31:0] mem_rdata,
++
++    // ---- CACOP 维护（来自 CPU） -----------------------------------------
++    input  wire        cacop_valid,
++    input  wire [1:0]  cacop_op,      // 0=store tag, 1=index inv, 2=hit inv
++    input  wire [31:0] cacop_vaddr,
++    input  wire [31:0] cacop_paddr,
++    output reg         cacop_done
+ );
+ 
+ localparam WAYS    = 2;
+@@ -145,9 +152,11 @@ always @(posedge clk) begin
+         mem_req    <= 1'b0;
+         mem_line   <= 1'b0;
+         mem_addr   <= 32'b0;
++        cacop_done <= 1'b0;
+     end
+     else begin
+         lfsr <= {lfsr[14:0], lfsr_fb};
++        cacop_done <= 1'b0;
+ 
+         if (!init_done) begin
+             tagv_mem[init_ptr] <= 21'b0;
+@@ -214,8 +223,27 @@ always @(posedge clk) begin
+ 
+                 default: st <= S_IDLE;
+             endcase
++
++            // CACOP 维护：
++            //   op0/op1 按 index 作废（本实现按 index [11:6] 同时作废两路）；
++            //   op2 按物理 tag 命中作废
++            if (cacop_valid && (st == S_IDLE)) begin
++                if (cacop_op == 2'b10) begin
++                    if (tagv_mem[{cacop_vaddr[11:6], 1'b0}][0] &&
++                        (tagv_mem[{cacop_vaddr[11:6], 1'b0}][20:1] == cacop_paddr[31:12]))
++                        tagv_mem[{cacop_vaddr[11:6], 1'b0}] <= 21'b0;
++                    if (tagv_mem[{cacop_vaddr[11:6], 1'b1}][0] &&
++                        (tagv_mem[{cacop_vaddr[11:6], 1'b1}][20:1] == cacop_paddr[31:12]))
++                        tagv_mem[{cacop_vaddr[11:6], 1'b1}] <= 21'b0;
++                end
++                else begin
++                    tagv_mem[{cacop_vaddr[11:6], 1'b0}] <= 21'b0;
++                    tagv_mem[{cacop_vaddr[11:6], 1'b1}] <= 21'b0;
++                end
++                cacop_done <= 1'b1;
++            end
+         end
+     end
+ end
+ 
+-endmodule
++endmodule
+\ No newline at end of file
+diff --git a/myCPU/mycpu_top.v b/myCPU/mycpu_top.v
+index cee9a19..a18889f 100644
+--- a/myCPU/mycpu_top.v
++++ b/myCPU/mycpu_top.v
+@@ -97,6 +97,8 @@ wire        if_line_req;   // 本次 IF 读是否为整行突发（来自 icache
+ wire        ic_addr_ok;
+ wire        ic_data_ok;
+ wire [31:0] ic_rdata;
++// exp23: CACOP 控制器状态（必须在 id_ready_go 之前声明）
++reg         cacop_pending, cacop_done_r;
+ 
+ wire        data_sram_req;
+ wire        data_sram_wr;
+@@ -427,6 +429,8 @@ wire inst_tlbwr   = if_inst == 32'h06483000;
+ wire inst_tlbfill = if_inst == 32'h06483400;
+ wire inst_invtlb  = if_inst[31:15] == 17'h0c93;
+ wire inst_tlb = inst_tlbsrch | inst_tlbrd | inst_tlbwr | inst_tlbfill | inst_invtlb;
++// exp23: CACOP（Cache 维护指令）：0000011000 code[4:0] rj[4:0] si12
++wire inst_cacop = (if_inst[31:22] == 10'h018);
+ // break (exp13): opcode 0x2a, code in bits[15:0] (tests use break 0)
+ assign inst_brk     = (if_inst[31:16] == 16'h002a);
+ // rdcntvl.w/rdcntid (rk=0x18): rd <- counter[31:0], rj <- TID
+@@ -471,7 +475,7 @@ wire inst_any = |{inst_add_w,  inst_sub_w,  inst_slt,     inst_sltu,
+                   inst_mul_w,   inst_mulh_w, inst_mulh_wu, inst_div_w,
+                   inst_div_wu,  inst_mod_w,  inst_mod_wu,  inst_syscall,
+                   inst_ertn,    inst_csrrd,  inst_csrwr,   inst_csrxchg,
+-                  inst_brk,     inst_rdcntl, inst_rdcnth, inst_tlb};
++                  inst_brk,     inst_rdcntl, inst_rdcnth, inst_tlb, inst_cacop};
+ 
+ assign id_ls_type = inst_st_b  ? 4'd1 :
+                     inst_st_h  ? 4'd2 :
+@@ -543,7 +547,7 @@ assign dst_is_r1     = inst_bl;
+ assign gr_we         = ~(inst_st_b | inst_st_h | inst_st_w
+                        | inst_beq | inst_bne
+                        | inst_blt | inst_bge | inst_bltu | inst_bgeu
+-                       | inst_b | inst_syscall | inst_ertn | inst_tlb);
++                       | inst_b | inst_syscall | inst_ertn | inst_tlb | inst_cacop);
+ assign mem_we        = inst_st_b | inst_st_h | inst_st_w;
+ assign dest          = (inst_rdcntl | inst_rdcnth) ? ((rd != 5'b0) ? rd : rj)
+                        : dst_is_r1 ? 5'd1 : rd;
+@@ -653,10 +657,13 @@ wire id_stall = id_stall_base || id_br_ex_hazard;
+ wire mmu_csr_write = inst_csr_wr && (csr_addr==0 || csr_addr==14'h10 ||
+     csr_addr==14'h11 || csr_addr==14'h12 || csr_addr==14'h13 || csr_addr==14'h18 ||
+     csr_addr==14'h88 || csr_addr==14'h180 || csr_addr==14'h181);
+-wire mmu_refetch = if_valid && (inst_tlb || mmu_csr_write);
++wire mmu_refetch = if_valid && (inst_tlb || mmu_csr_write || inst_cacop);
++wire cacop_in_id = if_valid && inst_cacop;
+ wire id_serial_wait = (mmu_refetch || id_excp_req || id_ertn_req) &&
+-                      (ex_valid || mem_valid || wb_valid);
+-wire id_ready_go  = ~id_stall && !id_serial_wait;
++                      (ex_valid || mem_valid || wb_valid)
++                    || (cacop_in_id && if_fetch_busy);
++wire id_ready_go  = ~id_stall && !id_serial_wait &&
++                    (!cacop_in_id || id_excp_req || cacop_done_r);
+ wire id_allowin   = !if_valid || (id_ready_go && ex_allowin);
+ wire id_to_ex_valid = if_valid && id_ready_go;
+ 
+@@ -730,8 +737,9 @@ wire excp_if_tlb = if_valid && !excp_int && if_fault && if_ecode!=6'd8;
+ wire excp_ale = if_valid && !excp_int && !if_fault && id_ale_cond && !id_stall;
+ wire excp_adem = if_valid && !excp_int && !if_fault && !excp_ale &&
+                  id_ls_type!=0 && data_adem && !id_stall;
++wire cacop_tlb_op = inst_cacop && (if_inst[4:3] == 2'b10);
+ wire excp_data_tlb = if_valid && !excp_int && !if_fault && !excp_ale &&
+-                    !excp_adem && id_ls_type!=0 && data_tlb_fault && !id_stall;
++                    !excp_adem && (id_ls_type!=0 || cacop_tlb_op) && data_tlb_fault && !id_stall;
+ wire excp_sys = if_valid && !excp_int && !if_fault && inst_syscall;
+ wire excp_brk = if_valid && !excp_int && !if_fault && inst_brk;
+ wire excp_ine = if_valid && !excp_int && !if_fault &&
+@@ -749,6 +757,37 @@ wire [31:0] redirect_target = id_excp_req ?
+     (excp_ecode==6'd63 ? csr_tlbrentry : csr_eentry) :
+     id_ertn_req ? csr_era : mmu_refetch ? if_pc+32'd4 : br_target;
+ 
++// ---- exp23: CACOP 维护控制器：等 cache 完成后才让 ID 前进 ----
++wire cacop_sel_i = (if_inst[2:0] == 3'b000);
++wire cacop_sel_d = (if_inst[2:0] == 3'b001);
++wire cacop_go = cacop_in_id && !id_excp_req && !id_stall && !id_serial_wait
++             && !cacop_pending && !cacop_done_r;
++wire ic_cacop_valid = cacop_go && cacop_sel_i;
++wire dc_cacop_valid = cacop_go && cacop_sel_d;
++wire ic_cacop_done, dc_cacop_done;
++always @(posedge clk) begin
++    if (reset) begin
++        cacop_pending <= 1'b0;
++        cacop_done_r  <= 1'b0;
++    end
++    else begin
++        if (cacop_go) begin
++            if (cacop_sel_i || cacop_sel_d)
++                cacop_pending <= 1'b1;
++            else
++                cacop_done_r <= 1'b1;     // 未知 cache 编号：直接算完成
++        end
++        if (cacop_pending && (ic_cacop_done || dc_cacop_done)) begin
++            cacop_pending <= 1'b0;
++            cacop_done_r  <= 1'b1;
++        end
++        if (!cacop_in_id) begin
++            cacop_pending <= 1'b0;
++            cacop_done_r  <= 1'b0;
++        end
++    end
++end
++
+ // one-shot commits when the ID instruction actually advances into EX
+ wire excp_commit = id_excp_req && id_ready_go && ex_allowin;
+ wire ertn_commit = id_ertn_req && id_ready_go && ex_allowin;
+@@ -972,7 +1011,12 @@ icache u_icache(
+     .mem_addr    (inst_sram_addr),
+     .mem_addr_ok (inst_sram_addr_ok),
+     .mem_data_ok (inst_sram_data_ok),
+-    .mem_rdata   (inst_sram_rdata)
++    .mem_rdata   (inst_sram_rdata),
++    .cacop_valid (ic_cacop_valid),
++    .cacop_op    (if_inst[4:3]),
++    .cacop_vaddr (id_mem_addr),
++    .cacop_paddr (data_paddr),
++    .cacop_done  (ic_cacop_done)
+ );
+ wire [5:0] fetch_ecode = fetch_adef ? 6'd8 : !s0_found ? 6'd63 : !s0_v ? 6'd3 : 6'd7;
+ wire data_adem = data_map && current_plv==3 && id_mem_addr[31];
+@@ -1298,7 +1342,12 @@ dcache u_dcache(
+     .mem_wdata      (dmem_wdata),
+     .mem_addr_ok    (dmem_addr_ok),
+     .mem_data_ok    (dmem_data_ok),
+-    .mem_rdata      (dmem_rdata)
++    .mem_rdata      (dmem_rdata),
++    .cacop_valid    (dc_cacop_valid),
++    .cacop_op       (if_inst[4:3]),
++    .cacop_vaddr    (id_mem_addr),
++    .cacop_paddr    (data_paddr),
++    .cacop_done     (dc_cacop_done)
+ );
+ 
+ // ============================================================================

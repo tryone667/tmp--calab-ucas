@@ -534,3 +534,13 @@ ef_sc → 7 → 8 → 9 →（10+11 合并）→ 12 → 13 → 14 → 15 → 16�
 - **仿真**：n1~n72 全 PASS，`$finish` **6,250,405 ns**，日志 `prj7/logs/exp22_xsim_20261222.log`。
   - 坑：第一版在 n71 停在 handler 的 `GET_EXIMM`（PC 0x1c008004）：前面用 MAT=01 的映射缓存了 DATABASE 的旧值，后面用 DA 模式/不可缓存写改了内存，handler 再从缓存命中读到旧值；加“不可缓存访问命中缓存时先写回并作废”后通过。
 - 提交：`prj7/exp22/myCPU/`（含 dcache.v）；patch `prj7/exp22/mycpu_exp22_vs_exp21.patch`（573 行；已验证对 exp21 myCPU apply 后逐字节一致）。板子暂时不在，只做了仿真，未综合/烧板。
+## 三十一、2026-12-22：exp23 Cache 维护指令 CACOP（n1~n79 PASS）
+
+- **工作区**：`C:\course_files\2026_autumn\_vivado_exp23\`（exp23 发布包，myCPU 以 exp22 为基线）。
+- **实现 CACOP**（编码 `0000011000 code[4:0] rj[4:0] si12`）：code[2:0]=0 选 I-Cache、=1 选 D-Cache；code[4:3]=0 Store Tag、1 按 index 作废+写回、2 按命中作废+写回。
+  - 解码：`inst_cacop = (if_inst[31:22] == 10'h018)`；加到 `inst_any`、从 `gr_we` 排除（不写 GPR），`id_uses_rj` 默认包含。
+  - 执行：当作 ID 级串行指令（`mmu_refetch` 包含 it，排空 EX/MEM/WB 后执行、完成后 refetch `if_pc+4`）；op2 走 ID 的虚→实翻译路径，TLB refill/invalid 异常同普通 load（`excp_data_tlb` 增加 `cacop_tlb_op` 条件）。
+  - cache 维护端口：`icache`/`dcache` 各加 `cacop_valid/op/vaddr/paddr/done`；op0/op1 按地址 index 直接操作，op2 用物理 tag 命中操作。I-Cache 64 B 行实现中 op0/op1 按 index[11:6] 同时作废两路（测试的 WAY=2 两次循环均能命中同一行）；D-Cache 16 B 行按 spec 取 `way=VA[0]`、`index=VA[11:4]`。
+  - D-Cache 维护：op0 clear V/D；op1/op2 若脏则先 4 个字写回再作废；I-Cache 只有作废（无写回）。
+- **仿真**：n1~n79 全 PASS，`$finish` **6,314,045 ns**，日志 `prj7/logs/exp23_xsim_20261222.log`（n73~n79 的 icacop/dcacop op0/op1/op2 与 cache_writeback 全过）。
+- 提交：`prj7/exp23/myCPU/`；patch `prj7/exp23/mycpu_exp23_vs_exp22.patch`（344 行；已验证对 exp22 myCPU apply 后逐字节一致）。未综合/烧板（板子不在）。
