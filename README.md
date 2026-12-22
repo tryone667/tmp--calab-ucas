@@ -544,3 +544,7 @@ ef_sc → 7 → 8 → 9 →（10+11 合并）→ 12 → 13 → 14 → 15 → 16�
   - D-Cache 维护：op0 clear V/D；op1/op2 若脏则先 4 个字写回再作废；I-Cache 只有作废（无写回）。
 - **仿真**：n1~n79 全 PASS，`$finish` **6,314,045 ns**，日志 `prj7/logs/exp23_xsim_20261222.log`（n73~n79 的 icacop/dcacop op0/op1/op2 与 cache_writeback 全过）。
 - 提交：`prj7/exp23/myCPU/`；patch `prj7/exp23/mycpu_exp23_vs_exp22.patch`（344 行；已验证对 exp22 myCPU apply 后逐字节一致）。未综合/烧板（板子不在）。
+- **2026-12-22 18:34 exp22 出 bit + 提交包**（PLL 改成 33.333 MHz，只改 `clk_pll.xci`）：
+  - 综合/实现：**WNS +0.484 ns / WHS +0.044 ns**（TNS/THS 0），`write_bitstream Complete`；bit `prj7/exp22/soc_lite_top.bit`（9 730 761 B，SHA256 `1BA93E80…`）。日志 `prj7/logs/exp22_vivado_20261222.log`。
+  - patch：`prj7/exp22/mycpu_exp22_vs_exp21.patch`（573 行，`myCPU/dcache.v` 新增 + `myCPU/mycpu_top.v` 改动；SHA256 `A38261A6…`）。
+  - 提交包：`patch/prj7_exp22_3.zip`（930 262 B，SHA256 `7145F21D…`；桌面同步），顶层 `prj7_exp22_3/{myCPU/*, patch/mycpu_exp22_vs_exp21.patch, soc_lite_top.bit}`；未上板。
