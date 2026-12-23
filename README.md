@@ -570,6 +570,16 @@ ef_sc → 7 → 8 → 9 →（10+11 合并）→ 12 → 13 → 14 → 15 → 16�
 
 - **可视化线移出**：`viz/datapath-preview/` → `C:\course_files\_explore\verilog-viz\datapath-preview\`（其 README 里 build.py 相对路径同步改为 `../tools/build.py`）；`viz/verilog-viz/` 与 `_explore\verilog-viz\` 逐文件一致（仅换行差异），去重后删（`.gitignore` 补入 _explore 副本）；`viz/README.md` → `_explore\verilog-viz\README_viz_line.md`。本仓库不再含 `viz/`。
 - **课外学习移入 _explore**：`2026_autumn\课外学习\` → `C:\course_files\_explore\课外学习\`；Codex QQ bridge 停止 → 移动 → 按新路径重注册 `CodexQQBridge` 计划任务 → 重启；其 README 的绝对路径已同步；`2026_autumn\AGENTS.md` 与操作系统/计网 README 的引用已改。
-- **raingpro 并集**：raingpro `C:\course_files\2026_autumn\研讨-计算机体系结构\` 是 2026-10-13 旧快照（5604 文件，986,603,997 B）。SHA-256 与 本目录 + `资料库` + `_explore` 对比：5477 个文件已有、60 个内容本机没有，已收进 `from_raingpro_20261013\`（旧 README、`ref\同学参考`/`上板工具`、`提交物\`、旧可视化预览、exp8 旧 `mycpu_top.v` 等，保留远端相对路径，明细见其 `_说明.md`）；未取 3 个 `dump.vcd` 与 64 个 Vivado/iverilog 生成文件。raingpro 上的该文件夹已删除。
+- **与 raingpro 旧工作区按内容取并集**：raingpro `C:\course_files\2026_autumn\研讨-计算机体系结构\` 是 2026-10-13 旧快照（5604 文件，986,603,997 B）。SHA-256 与 本目录 + `资料库` + `_explore` 对比：5477 个文件已有、60 个内容本机没有；不再按来源机器单列目录，而是按内容并入——
+  - `ref\`（上板工具、同学参考）→ 本目录 `ref\`；旧版 `build.py`（带 `find_yosys()` 的新版）→ `_explore\verilog-viz\tools\build.py`；旧可视化产物 `viz-exp` → `_explore\verilog-viz\datapath-preview\legacy_20261013\`；
+  - 旧文档 → `资料库` / `reports\README_20261013历史版.md` 等历史版本名；`提交物` 里的 `prj5_exp14_3_核验` / `prj5_exp15_3_核验` → `patch\`；
+  - 代码冲突以最终 patch 链为准：`prj1/exp6/ref_sc → exp7 → exp8 → exp9` 用最终 patch 重建后与本目录 RTL 逐字节一致（`exp7/exp8/exp9` 均匹配）；旧 exp7 提交版（自带前递的 superset）及其 patch、旧 backup zip、旧 bit、exp8 只差一行注释的旧副本均视为失效版本不再保留；
+  - 未取 3 个 `dump.vcd` 与 64 个 Vivado/iverilog 生成文件；raingpro 上的原工作区已删除。
 - **压缩存档**：本目录整棵打包为 `C:\course_files\2026_autumn\研讨-计算机体系结构.zip`（含 `.git` 与全部本地文件；原目录保留）。
+
+## 三十四、2026-12-24 再并集：raingpro 的 loongson 超前包
+
+- raingpro `C:\course_files\2026_autumn\资料库-loongson超前实验包\`：3780 文件 / 3,660,534,915 B。与 本目录 + `资料库` + `_explore` 做 SHA-256 比对后，只有 67 个文件内容本机没有；其中 62 个是可再生的 vcd / wdb / dcp / vvp / pb / jou 及 build 中间产物，不取。
+- 5 个文档并入 `资料库\`：`20261013_整理记录.txt`、`研讨-计算机体系结构_README_20261013历史版.md`、`README_20261013历史版.md`、`官方实验包\README_20261013历史版.md`、`tmpfig\_archive_20260902\manifest_20261013版.txt`。
+- 代码无冲突（本地 RTL 与最终 patch 链一致）；raingpro 上该归档目录已删除。
 
