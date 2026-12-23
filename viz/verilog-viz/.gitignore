@@ -1,7 +1,0 @@
-node_modules/
-__pycache__/
-*.vcd
-*.vvp
-*.out
-rtl.json
-digitaljs.json

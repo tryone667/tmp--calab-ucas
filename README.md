@@ -18,7 +18,6 @@ C:\course_files\2026_autumn\
 │   ├── prj5/                  exp14 / 15 / 16（类 SRAM 接口、AXI/串口、结构整理）
 │   ├── prj6/                  exp19（TLB）
 │   ├── prj7/                  exp20~23（Cache 模块、I-Cache、D-Cache、CACOP）
-│   ├── viz/                   可视化线（verilog-viz + datapath-preview）
 │   ├── reports/               报告要求 + 模板 + 专题报告（prj1/2/3 分组；见 §九）
 │   ├── tools/                 run_sim_cli.bat（xsim 一键脚本）
 │   ├── ref/                   课程发布包 + 课程讲义（本地参考，不入库；见 ref/README.md）
@@ -29,6 +28,7 @@ C:\course_files\2026_autumn\
 ```
 
 > 注：`loongson/` 已于 2026-10-11 移出本工作区、迁至 `C:\course_files\_explore\loongson\`（与 ipdps27 同级），与本课程工作流无关。
+> 注：可视化线 `viz/`（verilog-viz + datapath-preview）已于 2026-12-23 移出本仓库：`datapath-preview/` 并入 `C:\course_files\_explore\verilog-viz\datapath-preview\`；`viz/verilog-viz` 与 `_explore\verilog-viz` 内容重复，去重后删。
 > 注：本目录即 git 仓库工作树（远端 `tryone667/tmp--calab-ucas`）：`git pull` 直接铺平更新；新机器 `git clone` 到任意目录即得工作区骨架（`ref/` 等本地件按需自备）。
 
 `prj1/ ~ prj7/` 内部：下分 `expNN/`；每个 exp 收录 `myCPU/`、`patch/`（部分带 `reading/`），日志集中在 `prjN/logs/`；实验里的课程包重内容（`func/ gettrace/ soc_verify/` 等）不入库，本地按课程发布包补齐。Vivado 工程在 `_vivado\expNN\`（2026-12-23 结课后仅留源码/脚本，工程可重建）。
@@ -565,4 +565,11 @@ ef_sc → 7 → 8 → 9 →（10+11 合并）→ 12 → 13 → 14 → 15 → 16�
   - 桌面 3 个提交包（`prj7_exp20/21/22_3.zip`）及 Downloads 的 26 个发布包/讲义副本，已逐个 SHA-256 确认与课程目录副本一致后删除。
 - **仓库整理**：与课程无关的 `solutions/`（2 个 C 文件）移到 `C:\course_files\_explore\solutions_20261015\`；删除 `prj6/exp19/tests/tlb_work/`（Vivado 生成目录，16 文件，验证结果与日志另有留存）；`.gitignore` 增加 Vivado 生成目录通配。
 - 说明：本文中 `_vivado\...` 下的 bit / project / 日志路径均为结课清理前的历史位置，产物已删；可用各 exp 的 myCPU + `ref\课程发布包` 重建。`资料库\` 按 2026_autumn 工作区约定仍是本课程归档区（见其 README）。
+
+## 三十三、2026-12-24 收尾整理（可视化线 / 课外学习移出，raingpro 并集）
+
+- **可视化线移出**：`viz/datapath-preview/` → `C:\course_files\_explore\verilog-viz\datapath-preview\`（其 README 里 build.py 相对路径同步改为 `../tools/build.py`）；`viz/verilog-viz/` 与 `_explore\verilog-viz\` 逐文件一致（仅换行差异），去重后删（`.gitignore` 补入 _explore 副本）；`viz/README.md` → `_explore\verilog-viz\README_viz_line.md`。本仓库不再含 `viz/`。
+- **课外学习移入 _explore**：`2026_autumn\课外学习\` → `C:\course_files\_explore\课外学习\`；Codex QQ bridge 停止 → 移动 → 按新路径重注册 `CodexQQBridge` 计划任务 → 重启；其 README 的绝对路径已同步；`2026_autumn\AGENTS.md` 与操作系统/计网 README 的引用已改。
+- **raingpro 并集**：raingpro `C:\course_files\2026_autumn\研讨-计算机体系结构\` 是 2026-10-13 旧快照（5604 文件，986,603,997 B）。SHA-256 与 本目录 + `资料库` + `_explore` 对比：5477 个文件已有、60 个内容本机没有，已收进 `from_raingpro_20261013\`（旧 README、`ref\同学参考`/`上板工具`、`提交物\`、旧可视化预览、exp8 旧 `mycpu_top.v` 等，保留远端相对路径，明细见其 `_说明.md`）；未取 3 个 `dump.vcd` 与 64 个 Vivado/iverilog 生成文件。raingpro 上的该文件夹已删除。
+- **压缩存档**：本目录整棵打包为 `C:\course_files\2026_autumn\研讨-计算机体系结构.zip`（含 `.git` 与全部本地文件；原目录保留）。
 

@@ -41,3 +41,5 @@ webtalk*
 prj7/exp20/rtl/
 prj7/exp20/testbench/
 prj7/exp20/run_vivado/
+# 2026-12-24 raingpro 旧工作区取并集补充（本地-only，随结课 zip 归档）
+/from_raingpro_20261013/
