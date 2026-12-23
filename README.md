@@ -564,4 +564,5 @@ ef_sc → 7 → 8 → 9 →（10+11 合并）→ 12 → 13 → 14 → 15 → 16�
   - TEMP 下本次课程的 32 个临时目录（`exp20_*`~`exp23_*`、`prj7_inspect`，约 42 MB），以及散落文件 `C:\course_files\set33.jou`、`C:\course_files\.Xil`，已删；TEMP 的 `loongarch_vol1_r1p10.pdf` 移入 `ref\参考资料\`（改名 `龙芯架构参考手册卷一_r1p10.pdf`）。
   - 桌面 3 个提交包（`prj7_exp20/21/22_3.zip`）及 Downloads 的 26 个发布包/讲义副本，已逐个 SHA-256 确认与课程目录副本一致后删除。
 - **仓库整理**：与课程无关的 `solutions/`（2 个 C 文件）移到 `C:\course_files\_explore\solutions_20261015\`；删除 `prj6/exp19/tests/tlb_work/`（Vivado 生成目录，16 文件，验证结果与日志另有留存）；`.gitignore` 增加 Vivado 生成目录通配。
+- 说明：本文中 `_vivado\...` 下的 bit / project / 日志路径均为结课清理前的历史位置，产物已删；可用各 exp 的 myCPU + `ref\课程发布包` 重建。`资料库\` 按 2026_autumn 工作区约定仍是本课程归档区（见其 README）。
 
