@@ -4,6 +4,7 @@
 > 口径（2026-10-14）：课程作业/仿真/验收/提交一律以**课程网站发布包**为准（`ref/课程发布包/`）；官方 gitee 包与超前实验 exp14~20（尚未发布）已归档至 `C:\course_files\2026_autumn\资料库\`，平时不参与课程工作流；exp10/11（§十二）、exp12/13（§十六）课程包已发布并入库。
 > 实验推进约定：课程发布包 → 工作副本 `prj1/ prj2/`（下分 expN）→ 功能仿真（2026-09-15 起 Vivado xsim）→ Vivado 工程 `_vivado\expNN`（英文路径，产出 bit）。
 > 2026-11-17 迁移：Vivado 工程树从 C 盘根目录 `C:\vivado_prj` 整体迁到本目录下 `_vivado\`（本地-only、已进 `.gitignore` 不入库），此后文档/脚本里的 `_vivado\expNN` 即此路径；旧路径不再存在。
+> 2026-12-23 结课：全部验收结束；exp20~23 的 myCPU / 日志（exp21~23 另有 patch；exp21/22 另有 bit）已在仓库并推送。按用户要求清理了可再生的构建产物（`_vivado` 工程/bit/波形等、`资料库` 的 vcd/wdb/dcp 等、外部 `_vivado_exp21/22/23` 与 TEMP 残留），详见 §三十二。
 
 ## 一、目录总览
 
@@ -14,11 +15,15 @@ C:\course_files\2026_autumn\
 │   ├── prj2/                  exp7 / 8 / 9（五级流水三阶段：NOP / cancel+阻塞 / forward）
 │   ├── prj3/                  exp10 / 11（用户态运算、转移+访存；2026-10-12 课程包）
 │   ├── prj4/                  exp12 / 13（例外与中断；2026-10-14 课程包入库）
+│   ├── prj5/                  exp14 / 15 / 16（类 SRAM 接口、AXI/串口、结构整理）
+│   ├── prj6/                  exp19（TLB）
+│   ├── prj7/                  exp20~23（Cache 模块、I-Cache、D-Cache、CACOP）
 │   ├── viz/                   可视化线（verilog-viz + datapath-preview）
 │   ├── reports/               报告要求 + 模板 + 专题报告（prj1/2/3 分组；见 §九）
 │   ├── tools/                 run_sim_cli.bat（xsim 一键脚本）
 │   ├── ref/                   课程发布包 + 课程讲义（本地参考，不入库；见 ref/README.md）
-│   ├── patch/                 提交包存档：5 个提交 zip（本地保留，不入库）
+│   ├── patch/                 提交包存档（本地保留，不入库）
+│   ├── _vivado/               （本地-only）Vivado 工程树；2026-12-23 已清构建产物，仅留源码/脚本
 │   └── README.md              ← 本文件
 └── 资料库/                    归档区：官方实验包、prj3~7 超前实验、tmpfig、zip 历史副本（见其 README）
 ```
@@ -26,7 +31,7 @@ C:\course_files\2026_autumn\
 > 注：`loongson/` 已于 2026-10-11 移出本工作区、迁至 `C:\course_files\_explore\loongson\`（与 ipdps27 同级），与本课程工作流无关。
 > 注：本目录即 git 仓库工作树（远端 `tryone667/tmp--calab-ucas`）：`git pull` 直接铺平更新；新机器 `git clone` 到任意目录即得工作区骨架（`ref/` 等本地件按需自备）。
 
-`prj1/ ~ prj4/` 内部：下分 `expNN/`；每个 exp 收录 `myCPU/`、`patch/`（部分带 `reading/`），日志集中在 `prjN/logs/`；实验里的课程包重内容（`func/ gettrace/ soc_verify/` 等）不入库，本地按课程发布包补齐。Vivado 工程与 bit 在 `_vivado\expNN\`。
+`prj1/ ~ prj7/` 内部：下分 `expNN/`；每个 exp 收录 `myCPU/`、`patch/`（部分带 `reading/`），日志集中在 `prjN/logs/`；实验里的课程包重内容（`func/ gettrace/ soc_verify/` 等）不入库，本地按课程发布包补齐。Vivado 工程在 `_vivado\expNN\`（2026-12-23 结课后仅留源码/脚本，工程可重建）。
 
 ## 二、课程主线对照（课程网站口径）
 
@@ -548,3 +553,15 @@ ef_sc → 7 → 8 → 9 →（10+11 合并）→ 12 → 13 → 14 → 15 → 16�
   - 综合/实现：**WNS +0.484 ns / WHS +0.044 ns**（TNS/THS 0），`write_bitstream Complete`；bit `prj7/exp22/soc_lite_top.bit`（9 730 761 B，SHA256 `1BA93E80…`）。日志 `prj7/logs/exp22_vivado_20261222.log`。
   - patch：`prj7/exp22/mycpu_exp22_vs_exp21.patch`（573 行，`myCPU/dcache.v` 新增 + `myCPU/mycpu_top.v` 改动；SHA256 `A38261A6…`）。
   - 提交包：`patch/prj7_exp22_3.zip`（930 262 B，SHA256 `7145F21D…`；桌面同步），顶层 `prj7_exp22_3/{myCPU/*, patch/mycpu_exp22_vs_exp21.patch, soc_lite_top.bit}`；未上板。
+
+## 三十二、2026-12-23 结课整理（全部验收结束）
+
+- **仓库状态**：exp22 / exp23 代码、patch、日志已推送到 `origin/main`（`c8d3916`、`6cf907a`、`01ccff5`；exp22 bit 在 `6cf907a`，exp23 未综合）；远端与本地一致。
+- **删除外部 ASCII 工作区**：`C:\course_files\2026_autumn\_vivado_exp21/22/23`。其中可复用的构建/仿真脚本（`build_all.tcl` / `set_33m.tcl` / `sim_base.tcl` / `create_project.tcl`）已抽存到 `资料库\vivado_scripts_exp21_23_20261223\`；myCPU、patch、bit、日志均已在 `prj7/`。
+- **可再生产物清理**
+  - 本目录 `_vivado`：删除 vcd / wdb / bit / dcp / rpx / 日志 / `project`、`xsim.dir`、`*.runs`、IP 生成文件等，共 4 736 文件约 **5.05 GB**（剩 2 464 文件约 0.3 GB 的 myCPU / 课程包源码 / 脚本 / xci）；`project` 工程可由各 `run_vivado\create_project.tcl` 重建。
+  - `资料库`：删除 vcd / wdb / dcp / vvp / pb / jou，共 67 文件约 **3.53 GB**；归档源码与超前实验保留。
+  - TEMP 下本次课程的 32 个临时目录（`exp20_*`~`exp23_*`、`prj7_inspect`，约 42 MB），以及散落文件 `C:\course_files\set33.jou`、`C:\course_files\.Xil`，已删；TEMP 的 `loongarch_vol1_r1p10.pdf` 移入 `ref\参考资料\`（改名 `龙芯架构参考手册卷一_r1p10.pdf`）。
+  - 桌面 3 个提交包（`prj7_exp20/21/22_3.zip`）及 Downloads 的 26 个发布包/讲义副本，已逐个 SHA-256 确认与课程目录副本一致后删除。
+- **仓库整理**：与课程无关的 `solutions/`（2 个 C 文件）移到 `C:\course_files\_explore\solutions_20261015\`；删除 `prj6/exp19/tests/tlb_work/`（Vivado 生成目录，16 文件，验证结果与日志另有留存）；`.gitignore` 增加 Vivado 生成目录通配。
+

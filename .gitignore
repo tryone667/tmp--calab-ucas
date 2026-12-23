@@ -22,10 +22,19 @@ prj2/exp7_refactor/
 *.wdb
 *.pb
 *.jou
+*.veo
+*.vho
 .Xil/
 xsim.dir/
 webtalk*
 *.bak*
+*.runs/
+*.cache/
+*.hw/
+*.ip_user_files/
+*.sim/
+*.srcs/
+*.gen/
 # Vivado 工程树（2026-11-17 从 C:\vivado_prj 迁入；本地-only，不入库）
 /_vivado/
 # prj7/exp20 课程包内容（按 ref 课程发布包本地补齐，不入库）
