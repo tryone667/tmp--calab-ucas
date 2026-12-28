@@ -1,0 +1,43 @@
+diff --git a/myCPU/dcache.v b/myCPU/dcache.v
+index b8fe724..77519c0 100644
+--- a/myCPU/dcache.v
++++ b/myCPU/dcache.v
+@@ -278,7 +278,36 @@ always @(posedge clk) begin
+                         req_wstrb     <= cpu_wstrb;
+                         req_wdata     <= cpu_wdata;
+                         req_cacheable <= cpu_cacheable;
+-                        st            <= S_LOOKUP;
++                        // Resolve cacheable hits as the request is accepted.
++                        // This removes the extra S_LOOKUP cycle from the hit path.
++                        if (cpu_cacheable &&
++                            hit_ok({cpu_vaddr[11:4], 1'b0}, cpu_paddr[31:12])) begin
++                            way_sel <= hit_way_of({cpu_vaddr[11:4], 1'b0}, cpu_paddr[31:12]);
++                            lru_mem[cpu_vaddr[11:4]] <=
++                                ~hit_way_of({cpu_vaddr[11:4], 1'b0}, cpu_paddr[31:12]);
++                            if (cpu_wr) begin
++                                line_mem[{cpu_vaddr[11:4], 1'b0} +
++                                         hit_way_of({cpu_vaddr[11:4], 1'b0}, cpu_paddr[31:12])]
++                                    <= merge_line(
++                                        line_mem[{cpu_vaddr[11:4], 1'b0} +
++                                                 hit_way_of({cpu_vaddr[11:4], 1'b0}, cpu_paddr[31:12])],
++                                        cpu_vaddr[3:2], cpu_wdata, cpu_wstrb);
++                                dirty_mem[{cpu_vaddr[11:4], 1'b0} +
++                                          hit_way_of({cpu_vaddr[11:4], 1'b0}, cpu_paddr[31:12])]
++                                    <= 1'b1;
++                                resp_data <= 32'b0;
++                            end
++                            else begin
++                                resp_data <=
++                                    line_mem[{cpu_vaddr[11:4], 1'b0} +
++                                             hit_way_of({cpu_vaddr[11:4], 1'b0}, cpu_paddr[31:12])]
++                                              [cpu_vaddr[3:2]*32 +: 32];
++                            end
++                            st <= S_RESP;
++                        end
++                        else begin
++                            st <= S_LOOKUP;
++                        end
+                     end
+                 end
+ 
+
