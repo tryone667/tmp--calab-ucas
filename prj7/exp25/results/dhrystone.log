@@ -1,0 +1,8 @@
+Perf Test Begin: Dhrystone 2.1 (bench=1, display=0, switch=0xfe)
+  [PERF TEST PASS] Dhrystone 2.1
+  DMIPS/MHz    : 0.41 DMIPS/MHz     (rdcntv=27622 cycles, tb=27703 cycles)
+  Score @100MHz: 72194.35 Dhrystones/s  (41.09 DMIPS, ticks=27703, runs=20)
+  Trace Check  : 6831 matched writebacks, checksum verified
+  Sim Time     : 1773767 ns
+Dhrystone short simulation PASS: 6831 matched writebacks, checksum verified, runs=20, cycles=27622, ticks=27703, score=72194.35 Dhrystones/s, perf=0.41 DMIPS/MHz, display=07219435
+----PASS!!!

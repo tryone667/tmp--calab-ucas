@@ -1,0 +1,8 @@
+Perf Test Begin: CoreMark (bench=0, display=0, switch=0xff)
+  [PERF TEST PASS] CoreMark
+  CoreMark/MHz : 1.36 CoreMark/MHz  (rdcntv=737202 cycles, tb=737286 cycles)
+  Score @100MHz: 135.63 iterations/s  (ticks=737286/731107, iterations=1)
+  Trace Check  : 446998 matched writebacks, CRCs verified
+  Sim Time     : 16879687 ns
+CoreMark short simulation PASS: 446998 matched writebacks, CRCs verified, cycles=737202, ticks=737286/731107, score=135.63 iterations/s, perf=1.36 CoreMark/MHz, display=00013563
+----PASS!!!
