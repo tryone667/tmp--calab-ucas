@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="560" viewBox="0 0 1220 560">
+<rect width="1220" height="560" fill="#ffffff"/>
+<defs>
+<marker id="ar-374151" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#374151"/></marker>
+<marker id="ar-1d4ed8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8"/></marker>
+<marker id="ar-047857" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#047857"/></marker>
+<marker id="ar-b91c1c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c"/></marker>
+<marker id="ar-c2410c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c2410c"/></marker>
+</defs>
+
+<text x="24" y="30" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="15" fill="#1a1a1a" font-weight="700">图 2  dcache.v（exp22/23）状态转移、不可缓存一致性与 CACOP 维护执行流程</text>
+
+<!-- Reset Init & S_IDLE -->
+<rect x="28" y="64" width="212" height="92" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+<text x="134" y="92" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="13" fill="#1a1a1a" text-anchor="middle" font-weight="700">复位硬件初始化</text>
+<text x="134" y="116" font-family="Consolas, monospace" font-size="10.5" fill="#374151" text-anchor="middle">init_ptr: 0 → 511</text>
+<text x="134" y="136" font-family="Consolas, monospace" font-size="10.5" fill="#374151" text-anchor="middle">tagv_mem/dirty_mem &lt;= 0</text>
+
+<rect x="28" y="210" width="212" height="122" rx="8" fill="#eef2ff" stroke="#1d4ed8" stroke-width="1.7"/>
+<text x="134" y="240" font-family="Consolas, monospace" font-size="14" fill="#1d4ed8" text-anchor="middle" font-weight="700">S_IDLE</text>
+<text x="134" y="264" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a" text-anchor="middle">addr_ok = init_done &amp;&amp; req</text>
+<text x="134" y="286" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151" text-anchor="middle">优先响应 cacop_valid</text>
+<text x="134" y="306" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151" text-anchor="middle">否则锁存普通访存并入 LOOKUP</text>
+
+<polyline points="134,156 134,210" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#ar-374151)"/>
+<text x="142" y="188" font-family="Consolas, monospace" font-size="10" fill="#475569">init_done=1</text>
+
+<!-- Top Path: CACOP branch from S_IDLE -->
+<rect x="304" y="60" width="430" height="124" rx="8" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
+<text x="519" y="84" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="700">exp23 CACOP 分支（cacop_valid in S_IDLE）</text>
+<text x="318" y="108" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">• op=0(StoreTag)：按 {VA[11:4], VA[0]} 清 V/D → cacop_done</text>
+<text x="318" y="128" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">• op=1(IndexInv)：定位 {VA[11:4], VA[0]}；脏→S_WB，否则清</text>
+<text x="318" y="148" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">• op=2(HitInv)  ：PA[31:12] 查两路；命中且脏→S_WB，否则清/过</text>
+<text x="318" y="170" font-family="Consolas, monospace" font-size="10" fill="#c2410c">（进 S_WB 置 wb_for_cacop=1，写回 4 字后清 V/D 并给 cacop_done）</text>
+
+<!-- Center: S_LOOKUP -->
+<rect x="304" y="210" width="276" height="132" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.6"/>
+<text x="442" y="236" font-family="Consolas, monospace" font-size="14" fill="#047857" text-anchor="middle" font-weight="700">S_LOOKUP</text>
+<text x="320" y="260" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#1a1a1a">1) !req_cacheable（不可缓存分支）</text>
+<text x="320" y="280" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#047857">2) cacheable &amp;&amp; hit_ok（读写命中）</text>
+<text x="330" y="298" font-family="Consolas, monospace" font-size="10" fill="#374151">读取 word / 写合并并置 D=1，翻 lru</text>
+<text x="320" y="320" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#b91c1c">3) cacheable &amp;&amp; !hit（缺失选 victim）</text>
+
+<!-- Uncached Coherence + S_BYP (bottom middle) -->
+<rect x="304" y="392" width="276" height="138" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="442" y="416" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#b91c1c" text-anchor="middle" font-weight="700">不可缓存一致性（修复 n71 错读）</text>
+<text x="318" y="440" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151">旁路前先查两路是否命中相同物理 tag：</text>
+<text x="318" y="460" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">• 命中且脏 → wb_for_bypass=1 进 S_WB</text>
+<text x="318" y="480" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">• 命中干净 → 立即清 V/D，直接进 S_BYP</text>
+<text x="318" y="500" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">• 未命中   → 直接进 S_BYP 单字读写</text>
+<text x="318" y="520" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10" fill="#b91c1c">杜绝 DA/uncached 改写内存后留存旧缓存行</text>
+
+<!-- S_WB -->
+<rect x="646" y="210" width="224" height="114" rx="8" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
+<text x="758" y="236" font-family="Consolas, monospace" font-size="14" fill="#c2410c" text-anchor="middle" font-weight="700">S_WB（脏行写回）</text>
+<text x="662" y="260" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">beat = 0..3，逐个发单字</text>
+<text x="662" y="280" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">mem_wr=1, {wb_tag,idx,beat,00}</text>
+<text x="662" y="302" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151">• wb_for_cacop  → 清表项回 IDLE</text>
+<text x="662" y="318" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151">• wb_for_bypass → 清表项进 BYP</text>
+
+<!-- S_REFILL -> S_INSTALL -->
+<rect x="936" y="138" width="256" height="114" rx="8" fill="#eef2ff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="1064" y="164" font-family="Consolas, monospace" font-size="14" fill="#1d4ed8" text-anchor="middle" font-weight="700">S_REFILL（4 拍回填）</text>
+<text x="954" y="188" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">beat = 0..3，串行发单字读请求</text>
+<text x="954" y="208" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">写入 refill_buf[beat*32 +: 32]</text>
+<text x="954" y="232" font-family="Consolas, monospace" font-size="10.5" fill="#1d4ed8">beat==3 且 data_ok → S_INSTALL</text>
+
+<rect x="936" y="294" width="256" height="106" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
+<text x="1064" y="320" font-family="Consolas, monospace" font-size="14" fill="#047857" text-anchor="middle" font-weight="700">S_INSTALL（装行）</text>
+<text x="954" y="344" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1a1a1a">• store miss 用 merge_line 按</text>
+<text x="962" y="362" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">wstrb 合并并置 D=req_wr</text>
+<text x="954" y="384" font-family="Consolas, monospace" font-size="10.5" fill="#047857">写 tagv_mem = {req_tag, 1'b1}</text>
+
+<!-- S_BYP & S_RESP -->
+<rect x="646" y="424" width="224" height="84" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+<text x="758" y="450" font-family="Consolas, monospace" font-size="14" fill="#1a1a1a" text-anchor="middle" font-weight="700">S_BYP（不可缓存旁路）</text>
+<text x="758" y="474" font-family="Consolas, monospace" font-size="10.5" fill="#374151" text-anchor="middle">单次单字读/写 AXI（mem_size）</text>
+<text x="758" y="494" font-family="Consolas, monospace" font-size="10.5" fill="#374151" text-anchor="middle">data_ok → 存 resp_data → S_RESP</text>
+
+<rect x="936" y="440" width="256" height="88" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.7"/>
+<text x="1064" y="468" font-family="Consolas, monospace" font-size="14" fill="#047857" text-anchor="middle" font-weight="700">S_RESP（响应一拍）</text>
+<text x="1064" y="492" font-family="Consolas, monospace" font-size="11" fill="#1a1a1a" text-anchor="middle">cpu_data_ok = 1，返回 cpu_rdata</text>
+<text x="1064" y="512" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#047857" text-anchor="middle">下一拍自动回到 S_IDLE</text>
+
+<!-- Arrows -->
+<polyline points="240,276 304,276" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#ar-1d4ed8)"/>
+<polyline points="210,210 304,122" fill="none" stroke="#c2410c" stroke-width="1.7" marker-end="url(#ar-c2410c)"/>
+<polyline points="734,148 766,210" fill="none" stroke="#c2410c" stroke-width="1.6" marker-end="url(#ar-c2410c)"/>
+<text x="768" y="178" font-family="Consolas, monospace" font-size="10" fill="#c2410c">脏行</text>
+
+<polyline points="580,267 646,267" fill="none" stroke="#c2410c" stroke-width="1.7" marker-end="url(#ar-c2410c)"/>
+<text x="613" y="258" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10" fill="#c2410c" text-anchor="middle">脏替换</text>
+
+<polyline points="540,210 540,196 936,196" fill="none" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#ar-1d4ed8)"/>
+<text x="838" y="190" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10" fill="#1d4ed8" text-anchor="middle">干净/空路缺失</text>
+
+<polyline points="870,252 936,220" fill="none" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#ar-1d4ed8)"/>
+<polyline points="1064,252 1064,294" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#ar-1d4ed8)"/>
+<polyline points="1064,400 1064,440" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#ar-047857)"/>
+
+<polyline points="442,342 442,392" fill="none" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#ar-b91c1c)"/>
+<polyline points="580,466 646,466" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#ar-374151)"/>
+<polyline points="550,392 674,324" fill="none" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#ar-b91c1c)"/>
+<text x="582" y="382" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10" fill="#b91c1c">脏命中</text>
+<polyline points="758,324 758,424" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#ar-374151)"/>
+<text x="808" y="396" font-family="Consolas, monospace" font-size="10" fill="#475569" text-anchor="middle">wb_for_bypass</text>
+
+<polyline points="870,476 936,476" fill="none" stroke="#047857" stroke-width="1.7" marker-end="url(#ar-047857)"/>
+
+<!-- Hit directly to S_RESP -->
+<polyline points="580,308 612,308 612,354 896,354 896,456 936,456" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#ar-047857)"/>
+<text x="692" y="346" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10" fill="#047857" text-anchor="middle" font-weight="700">命中（1 拍后响应）</text>
+
+<!-- Return to S_IDLE -->
+<polyline points="1064,528 1064,546 134,546 134,332" fill="none" stroke="#047857" stroke-width="1.6" marker-end="url(#ar-047857)"/>
+<text x="600" y="540" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#047857" text-anchor="middle">S_RESP 完成后自动返回 S_IDLE</text>
+</svg>

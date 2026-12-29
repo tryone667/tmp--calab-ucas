@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="620" viewBox="0 0 1220 620">
+<rect width="1220" height="620" fill="#ffffff"/>
+<defs>
+<marker id="ar-374151" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#374151"/></marker>
+<marker id="ar-b91c1c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c"/></marker>
+<marker id="ar-1d4ed8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8"/></marker>
+<marker id="ar-047857" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#047857"/></marker>
+</defs>
+
+<text x="24" y="30" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="15" fill="#1a1a1a" font-weight="700">图 1  exp12/13 ID 级单点顺序异常/中断仲裁、CSR 更新与流水线重定向架构</text>
+
+<!-- Frontend: preIF -> if_req -> IF -->
+<rect x="28" y="96" width="128" height="106" rx="8" fill="#eef2ff" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="92" y="124" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="14" fill="#1a1a1a" text-anchor="middle" font-weight="700">preIF</text>
+<text x="92" y="148" font-family="Consolas, monospace" font-size="10.5" fill="#374151" text-anchor="middle">pre_if_pc</text>
+<text x="92" y="168" font-family="Consolas, monospace" font-size="10" fill="#b91c1c" text-anchor="middle">id_redirect ?</text>
+<text x="92" y="184" font-family="Consolas, monospace" font-size="10" fill="#b91c1c" text-anchor="middle">redirect_target</text>
+
+<rect x="182" y="96" width="122" height="106" rx="8" fill="#eef2ff" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="243" y="124" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="14" fill="#1a1a1a" text-anchor="middle" font-weight="700">if_req</text>
+<text x="243" y="148" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151" text-anchor="middle">等指令 RAM 返回</text>
+<text x="243" y="172" font-family="Consolas, monospace" font-size="10" fill="#b91c1c" text-anchor="middle">!id_redirect 冲刷</text>
+
+<rect x="330" y="96" width="122" height="106" rx="8" fill="#eef2ff" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="391" y="124" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="14" fill="#1a1a1a" text-anchor="middle" font-weight="700">IF</text>
+<text x="391" y="148" font-family="Consolas, monospace" font-size="10.5" fill="#374151" text-anchor="middle">if_pc / if_inst</text>
+<text x="391" y="172" font-family="Consolas, monospace" font-size="10" fill="#b91c1c" text-anchor="middle">!id_redirect 作废</text>
+
+<polyline points="156,149 182,149" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#ar-374151)"/>
+<polyline points="304,149 330,149" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#ar-374151)"/>
+
+<!-- ID single-point commit box -->
+<rect x="486" y="64" width="438" height="398" rx="10" fill="#f8fafc" stroke="#1a1a1a" stroke-width="1.7"/>
+<text x="705" y="92" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="15" fill="#1a1a1a" text-anchor="middle" font-weight="700">ID（唯一顺序异常/中断与 CSR 提交点）</text>
+
+<!-- Exception priority arbiter -->
+<rect x="506" y="110" width="214" height="196" rx="7" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="613" y="134" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#b91c1c" text-anchor="middle" font-weight="700">异常 / 中断优先级仲裁</text>
+<text x="520" y="156" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">1. excp_int  (Ecode=0, !ertn)</text>
+<text x="520" y="175" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">2. excp_adef (Ecode=8, pc[1:0]!=0)</text>
+<text x="520" y="194" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">3. excp_ale  (Ecode=9, !id_stall)</text>
+<text x="520" y="213" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">4. excp_sys  (Ecode=11, syscall)</text>
+<text x="520" y="232" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">5. excp_brk  (Ecode=12, break)</text>
+<text x="520" y="251" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">6. excp_ine  (Ecode=13, !inst_any)</text>
+<text x="613" y="278" font-family="Consolas, monospace" font-size="10.5" fill="#b91c1c" text-anchor="middle" font-weight="700">id_excp_req → excp_commit</text>
+<text x="613" y="295" font-family="Consolas, monospace" font-size="10" fill="#4b5563" text-anchor="middle">同时屏蔽 csr_commit 与 ex_valid</text>
+
+<!-- Redirect mux -->
+<rect x="506" y="324" width="214" height="120" rx="7" fill="#eef2ff" stroke="#1a1a1a" stroke-width="1.3"/>
+<text x="613" y="348" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#1a1a1a" text-anchor="middle" font-weight="700">重定向目标选择</text>
+<text x="522" y="372" font-family="Consolas, monospace" font-size="10.5" fill="#b91c1c">id_excp_req → EENTRY[31:6]</text>
+<text x="522" y="392" font-family="Consolas, monospace" font-size="10.5" fill="#1d4ed8">id_ertn_req → ERA</text>
+<text x="522" y="412" font-family="Consolas, monospace" font-size="10.5" fill="#374151">br_taken    → br_target</text>
+<text x="613" y="434" font-family="Consolas, monospace" font-size="10" fill="#4b5563" text-anchor="middle">id_redirect = br | excp | ertn</text>
+
+<!-- CSR File & Timer -->
+<rect x="738" y="110" width="168" height="214" rx="7" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
+<text x="822" y="134" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#047857" text-anchor="middle" font-weight="700">CSR 文件（11 个）</text>
+<text x="750" y="156" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">CRMD(0x0)  PRMD(0x1)</text>
+<text x="750" y="174" font-family="Consolas, monospace" font-size="10.5" fill="#b91c1c" font-weight="700">ECFG(0x4)  &amp; 13'h1bff</text>
+<text x="750" y="192" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">ESTAT(0x5) ERA(0x6)</text>
+<text x="750" y="210" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">BADV(0x7)  EENTRY(0xc)</text>
+<text x="750" y="228" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">TID(0x40)  TCFG(0x41)</text>
+<text x="750" y="246" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">TVAL(0x42) TICLR(0x44)</text>
+<text x="822" y="274" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">• ESTAT 软件写掩码 IS[1:0]</text>
+<text x="822" y="292" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">• PRMD←CRMD; PLV,IE←0</text>
+<text x="822" y="310" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">• rdcntl/h 读 tcnt 或 TID</text>
+
+<!-- Timer & Counter -->
+<rect x="738" y="340" width="168" height="104" rx="7" fill="#f3f4f6" stroke="#1a1a1a" stroke-width="1.3"/>
+<text x="822" y="364" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="12" fill="#1a1a1a" text-anchor="middle" font-weight="700">定时器与 64 位计数器</text>
+<text x="822" y="386" font-family="Consolas, monospace" font-size="10" fill="#374151" text-anchor="middle">tcnt[63:0] 自由递增</text>
+<text x="822" y="405" font-family="Consolas, monospace" font-size="10" fill="#374151" text-anchor="middle">timer_tval 减至 1→IS[11]</text>
+<text x="822" y="424" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10" fill="#047857" text-anchor="middle">ticlr &gt; tcfg &gt; 倒计时</text>
+
+<!-- EX -> MEM -> WB -->
+<rect x="970" y="130" width="220" height="220" rx="8" fill="#eef2ff" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="1080" y="160" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="14.5" fill="#1a1a1a" text-anchor="middle" font-weight="700">EX → MEM → WB</text>
+<text x="1080" y="192" font-family="Consolas, monospace" font-size="10.5" fill="#b91c1c" text-anchor="middle" font-weight="700">ex_valid &lt;= id_to_ex &amp;&amp; !id_excp_req</text>
+<text x="1080" y="218" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151" text-anchor="middle">• 异常指令在 ID 即作废，绝不进 EX</text>
+<text x="1080" y="238" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151" text-anchor="middle">• 更老指令（EX/MEM/WB）正常流完</text>
+<text x="1080" y="264" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#1d4ed8" text-anchor="middle">• csrrd/csrwr/csrxchg 与 rdcnt*</text>
+<text x="1080" y="284" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#1d4ed8" text-anchor="middle">  在 ID 读旧值随流水写回 GPR</text>
+<text x="1080" y="314" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle">确保精确例外与逐指令参考流对齐</text>
+
+<!-- Connections -->
+<polyline points="452,149 486,149" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#ar-374151)"/>
+<polyline points="924,205 970,205" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#ar-374151)"/>
+<polyline points="613,306 613,324" fill="none" stroke="#b91c1c" stroke-width="1.8" marker-end="url(#ar-b91c1c)"/>
+<polyline points="822,340 822,324" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#ar-047857)"/>
+<polyline points="738,180 720,180" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#ar-047857)"/>
+
+<!-- Redirect & flush feedback arc -->
+<polyline points="506,384 92,384 92,202" fill="none" stroke="#b91c1c" stroke-width="2.2" marker-end="url(#ar-b91c1c)"/>
+<polyline points="243,384 243,202" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar-b91c1c)"/>
+<polyline points="391,384 391,202" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar-b91c1c)"/>
+<text x="275" y="405" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11.5" fill="#b91c1c" text-anchor="middle" font-weight="700">id_redirect：当拍改写 pre_if_pc 并冲刷 if_req / IF 错指（与分支同用一套重定向总线）</text>
+
+<!-- Bottom legend/note -->
+<rect x="28" y="492" width="1162" height="86" rx="8" fill="#fafafa" stroke="#d1d5db"/>
+<text x="46" y="518" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="12" fill="#1a1a1a" font-weight="700">设计要点说明（对应提交版 exp11→exp12→exp13 补丁链）</text>
+<text x="46" y="541" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151">1. 任务 12 在 ID 新增 CSR 读/写与 syscall/ertn；任务 13 在同一单点提交框架下补入 break/INE/ALE/ADEF/INT、定时器、64 位计数器（rdcntl/h）及 ECFG bit10 R0 掩码（&amp; 13'h1bff）。</text>
+<text x="46" y="562" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151">2. 因 ALE 虚地址在 ID 用前递后的 id_rj_value 计算，excp_ale 必须受 ~id_stall 门控：若前递源尚未就绪则先停顿等待，待操作数就绪后再判对齐并触发精确例外。</text>
+</svg>

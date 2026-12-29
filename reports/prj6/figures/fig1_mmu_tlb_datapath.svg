@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="620" viewBox="0 0 1220 620">
+<rect width="1220" height="620" fill="#ffffff"/>
+<defs>
+<marker id="ar-374151" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#374151"/></marker>
+<marker id="ar-1d4ed8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8"/></marker>
+<marker id="ar-b91c1c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c"/></marker>
+<marker id="ar-047857" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#047857"/></marker>
+</defs>
+
+<text x="24" y="30" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="15" fill="#1a1a1a" font-weight="700">图 1  exp17~19 双端口全相联 TLB、虚实地址转换与 ID 级精确异常/重取序列化架构</text>
+
+<!-- Top Left: Fetch Translation & Fetch Fault Bypass -->
+<rect x="24" y="54" width="380" height="226" rx="8" fill="#eef2ff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="214" y="80" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="13.5" fill="#1d4ed8" text-anchor="middle" font-weight="700">取指虚实翻译与取指异常旁路（preIF → IF）</text>
+<text x="40" y="106" font-family="Consolas, monospace" font-size="11" fill="#1a1a1a">npc / csr_asid[9:0] ──▶ TLB s0 组合查表</text>
+<text x="40" y="128" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151">• 地址模式选择 fetch_paddr：</text>
+<text x="48" y="148" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">!paging(DA=1/PG=0) : 直接物理地址 npc</text>
+<text x="48" y="167" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">fetch_dmw0/1 命中  : {PSEG, npc[28:0]}</text>
+<text x="48" y="186" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">页表映射 (s0_ps)   : 4MB/4KB 拼接 s0_ppn</text>
+<rect x="40" y="200" width="348" height="66" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="214" y="220" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11.5" fill="#b91c1c" text-anchor="middle" font-weight="700">fetch_fault 旁路：不发 inst_sram_req</text>
+<text x="214" y="238" font-family="Consolas, monospace" font-size="10" fill="#1a1a1a" text-anchor="middle">ADEF(8) / TLBR(63) / PIF(3) / PPI(7) 经 if_fault_accept</text>
+<text x="214" y="254" font-family="Consolas, monospace" font-size="10" fill="#374151" text-anchor="middle">直接将 if_req_fault/if_req_ecode 随虚 PC 传入 ID</text>
+
+<!-- Bottom Left: Dual-port TLB Module (exp17/18) -->
+<rect x="24" y="300" width="380" height="292" rx="8" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
+<text x="214" y="326" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="13.5" fill="#c2410c" text-anchor="middle" font-weight="700">16 项全相联双端口 TLB（tlb.v, TLBNUM=16）</text>
+<text x="40" y="352" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">每表项：{E, VPPN[18:0], PS(12|22), ASID[9:0], G}</text>
+<text x="40" y="370" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">  + 奇偶双页 (PPN0/PLV0/MAT0/D0/V0, PPN1/...)</text>
+<text x="40" y="394" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151">• 匹配规则：仅判 E 且 (G || ASID==)，ps=22 仅比 [18:10]</text>
+<text x="48" y="414" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#6b7280">s0/s1_found 不用 V 屏蔽，留给 CPU 判 PIF/PIL/PIS/PME/PPI</text>
+<text x="40" y="438" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151">• 端口 s0（取指） / 端口 s1（复用三路输入）：</text>
+<text x="48" y="458" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">tlbsrch → TLBEHI | invtlb → rk/rj | 访存 → id_mem_addr</text>
+<text x="40" y="482" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151">• 表项维护（tlb_commit 时钟沿写）：</text>
+<text x="48" y="502" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">tlbwr(TLBIDX) / tlbfill(tlb_fill_index[3:0] 循环)</text>
+<text x="48" y="520" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">tlbrd(r_index 读回) / invtlb(op=0..6 并行清 E)</text>
+<text x="48" y="544" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#b91c1c">• 无复位端口，软件通过 invtlb op0/1 初始化；op&gt;6 报 INE</text>
+<text x="48" y="566" font-family="Consolas, monospace" font-size="10" fill="#6b7280">CSR 译码收紧：csrrd/csrwr 判 [31:24]=8'h04 防撞 0x0648xxxx</text>
+
+<!-- Right Top: ID Translation, CSRs & Serialization -->
+<rect x="442" y="54" width="754" height="338" rx="10" fill="#f8fafc" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="819" y="80" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="15" fill="#1a1a1a" text-anchor="middle" font-weight="700">ID 级：数据虚实翻译、MMU CSR 维护与单点例外/重取控制</text>
+
+<!-- Data Translation Box -->
+<rect x="462" y="96" width="352" height="162" rx="7" fill="#ecfdf5" stroke="#047857" stroke-width="1.4"/>
+<text x="638" y="118" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="13" fill="#047857" text-anchor="middle" font-weight="700">数据地址转换与页例外</text>
+<text x="476" y="140" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">id_mem_addr → data_paddr (DA / DMW / TLB s1)</text>
+<text x="476" y="160" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">data_adem：data_map &amp;&amp; PLV==3 &amp;&amp; addr[31]</text>
+<text x="476" y="180" font-family="Consolas, monospace" font-size="10" fill="#1a1a1a">data_tlb_fault：!found(63)|!V(1/2)|PLV(7)|!D(4)</text>
+<text x="476" y="202" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#047857" font-weight="700">全部由 !id_stall 门控，防止停顿期间假报</text>
+<text x="476" y="224" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151">仲裁顺序：INT &gt; ADEF/IF_TLB &gt; ALE</text>
+<text x="476" y="242" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151">          &gt; ADEM &gt; DATA_TLB &gt; SYS/BRK/INE</text>
+
+<!-- MMU CSRs Box -->
+<rect x="830" y="96" width="348" height="162" rx="7" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+<text x="1004" y="118" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="13" fill="#1a1a1a" text-anchor="middle" font-weight="700">新增 8 个 MMU 相关 CSR</text>
+<text x="844" y="144" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">0x10 TLBIDX   : NE[31], PS[29:24], Index[3:0]</text>
+<text x="844" y="166" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">0x11 TLBEHI   : VPPN[31:13]（TLB 例外硬件写）</text>
+<text x="844" y="188" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">0x12/13 TLBELO: PPN[27:8], G, MAT, PLV, D, V</text>
+<text x="844" y="210" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">0x18 ASID     : ASIDBITS=10 (32'h000a0000)+ASID</text>
+<text x="844" y="234" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">0x88 TLBRENTRY / 0x180,181 DMW0, DMW1</text>
+
+<!-- Serialization & Redirect Box -->
+<rect x="462" y="272" width="716" height="106" rx="7" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.4"/>
+<text x="820" y="295" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="13" fill="#b91c1c" text-anchor="middle" font-weight="700">映射变更重取与 TLBR 例外切换（精确控制）</text>
+<text x="476" y="318" font-family="Consolas, monospace" font-size="10" fill="#1a1a1a">1) 串行排空：mmu_refetch = if_valid &amp;&amp; (inst_tlb || mmu_csr_write) → id_serial_wait 等 (ex|mem|wb)_valid 清零</text>
+<text x="476" y="338" font-family="Consolas, monospace" font-size="10" fill="#1a1a1a">2) 重取重定向：修改映射生效后立即经 id_redirect 冲刷后续预取（配合 AXI rd_discard）并重取 if_pc + 4</text>
+<text x="476" y="358" font-family="Consolas, monospace" font-size="10" fill="#b91c1c">3) TLBR(Ecode=63)：跳转 csr_tlbrentry 且切 CRMD.{DA,PG}←2'b01；从 TLBR 返回 ERTN 时恢复 {DA,PG}←2'b10</text>
+
+<!-- Right Bottom: EX Physical Address Capture -->
+<rect x="442" y="412" width="754" height="180" rx="10" fill="#f8fafc" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="819" y="438" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="14" fill="#1a1a1a" text-anchor="middle" font-weight="700">EX 级物理地址锁存与共享 AXI4 接口承接（保留 exp16 结构）</text>
+<text x="464" y="466" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11.5" fill="#374151">• 异常屏蔽门控：若 id_excp_req=1，同时阻断 ex_valid、ex_div_start、csr_commit 与 tlb_commit，异常指令绝不进入 EX 写内存或改状态</text>
+<text x="464" y="492" font-family="Consolas, monospace" font-size="11" fill="#1a1a1a">• 物理地址传递：ex_paddr &lt;= data_paddr（ID 翻译结果锁存入 EX），data_sram_addr = ex_paddr</text>
+<text x="464" y="518" font-family="Consolas, monospace" font-size="11" fill="#1a1a1a">• 取指接口改造：inst_sram_req = if_fetch_issue &amp;&amp; !fetch_fault；inst_sram_addr = fetch_paddr</text>
+<text x="464" y="546" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">• 复用边界：alu.v / regfile.v / tools.v 与 exp16 逐字节一致；独立 divider 与单拍 AXI4 适配器全部保持</text>
+<text x="464" y="572" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">• 独立验证：新增 tests/tlb_tb.v（111 项全通过，1561 ns）；soc_axi xsim n1~n72 全 PASS（8,208,015 ns）</text>
+
+<!-- Connecting arrows -->
+<polyline points="214,300 214,280" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#ar-1d4ed8)"/>
+<polyline points="404,446 462,172" fill="none" stroke="#c2410c" stroke-width="1.8" marker-end="url(#ar-047857)"/>
+<polyline points="404,166 442,166" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#ar-1d4ed8)"/>
+<polyline points="638,392 638,412" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#ar-047857)"/>
+<polyline points="462,324 404,230" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#ar-b91c1c)"/>
+</svg>

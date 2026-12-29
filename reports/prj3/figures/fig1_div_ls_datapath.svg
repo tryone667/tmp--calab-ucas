@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="600" viewBox="0 0 1220 600">
+<rect width="1220" height="600" fill="#ffffff"/>
+<defs>
+<marker id="ar-374151" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#374151"/></marker>
+<marker id="ar-1d4ed8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8"/></marker>
+<marker id="ar-c2410c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c2410c"/></marker>
+<marker id="ar-047857" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#047857"/></marker>
+</defs>
+
+<text x="24" y="30" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="15" fill="#1a1a1a" font-weight="700">图 1  exp10/11 提交版 EX 级内联除法器、消费者停顿与字节/半字访存通路</text>
+
+<!-- ID stage -->
+<rect x="28" y="80" width="210" height="230" rx="8" fill="#eef2ff" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="133" y="108" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="15" fill="#1a1a1a" text-anchor="middle" font-weight="700">ID（译码与停顿判据）</text>
+<text x="133" y="134" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="middle">• 1-hot 译码扩充至 46 条指令</text>
+<text x="133" y="154" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="middle">• id_ls_type[3:0] 编码访存粒度</text>
+<text x="133" y="174" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="middle">• blt/bge/bltu/bgeu 在 ID 判出</text>
+<rect x="44" y="196" width="178" height="96" rx="6" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/>
+<text x="133" y="218" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11.5" fill="#c2410c" text-anchor="middle" font-weight="700">id_stall 消费者停顿</text>
+<text x="133" y="238" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a" text-anchor="middle">ex_res_from_mem ||</text>
+<text x="133" y="254" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a" text-anchor="middle">ex_alu_is_div</text>
+<text x="133" y="276" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle">div 在 EX 时消费者不得前递</text>
+
+<!-- EX stage container -->
+<rect x="292" y="64" width="440" height="390" rx="10" fill="#f8fafc" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="512" y="92" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="15" fill="#1a1a1a" text-anchor="middle" font-weight="700">EX（执行与访存请求发起）</text>
+
+<!-- ALU block -->
+<rect x="314" y="110" width="190" height="114" rx="7" fill="#eef2ff" stroke="#1a1a1a" stroke-width="1.4"/>
+<text x="409" y="135" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="13" fill="#1a1a1a" text-anchor="middle" font-weight="700">ALU（alu_op[21:0]）</text>
+<text x="409" y="156" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151" text-anchor="middle">[0..14] 算术 / 逻辑 / 移位</text>
+<text x="409" y="175" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151" text-anchor="middle">[15..17] prod_u / prod_s</text>
+<text x="409" y="192" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle">（单周期乘，8 DSP48E1）</text>
+<text x="409" y="210" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle">[18..21] ALU 未消费（提交版现状）</text>
+
+<!-- Inline divider FSM -->
+<rect x="314" y="242" width="236" height="192" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
+<text x="432" y="266" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="700">EX 内联 32 拍恢复余数除法器</text>
+<text x="432" y="287" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a" text-anchor="middle">ex_accept_div → ex_div_busy=1</text>
+<text x="432" y="307" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151" text-anchor="middle">• 锁存绝对值、q_neg / r_neg 标志</text>
+<text x="432" y="326" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151" text-anchor="middle">• ex_div_step 0..31 逐拍迭代</text>
+<text x="432" y="345" font-family="Consolas, monospace" font-size="10.5" fill="#374151" text-anchor="middle">div_ge = (babs!=0) &amp;&amp; (rem_n&gt;=babs)</text>
+<text x="432" y="365" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151" text-anchor="middle">• 第 32 拍写 ex_div_q / ex_div_r</text>
+<text x="432" y="384" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#c2410c" text-anchor="middle" font-weight="600">ex_ready_go = ~ex_div_busy</text>
+<text x="432" y="403" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle">busy 期间阻塞流水线上游推进</text>
+<text x="432" y="421" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10" fill="#6b7280" text-anchor="middle">（ex_div_busy=0 时可推进至 MEM）</text>
+
+<!-- Result MUX -->
+<rect x="576" y="152" width="136" height="106" rx="7" fill="#eef2ff" stroke="#1a1a1a" stroke-width="1.4"/>
+<text x="644" y="182" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#1a1a1a" text-anchor="middle" font-weight="700">EX 结果选择</text>
+<text x="644" y="206" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a" text-anchor="middle">ex_alu_is_div ?</text>
+<text x="644" y="224" font-family="Consolas, monospace" font-size="10.5" fill="#c2410c" text-anchor="middle">div_r / div_q</text>
+<text x="644" y="242" font-family="Consolas, monospace" font-size="10.5" fill="#374151" text-anchor="middle">: alu_result_raw</text>
+
+<!-- Store alignment -->
+<rect x="576" y="294" width="136" height="140" rx="7" fill="#f3f4f6" stroke="#1a1a1a" stroke-width="1.4"/>
+<text x="644" y="320" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="12" fill="#1a1a1a" text-anchor="middle" font-weight="700">Store 写对齐</text>
+<text x="644" y="344" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">st.b/st.h/st.w</text>
+<text x="644" y="366" font-family="Consolas, monospace" font-size="10" fill="#374151" text-anchor="middle">data_sram_we 移位</text>
+<text x="644" y="386" font-family="Consolas, monospace" font-size="10" fill="#374151" text-anchor="middle">wdata {4{B}}/{2{H}}</text>
+<text x="644" y="410" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle">addr = ex_alu_result</text>
+
+<!-- MEM stage -->
+<rect x="784" y="80" width="228" height="286" rx="8" fill="#eef2ff" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="898" y="108" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="15" fill="#1a1a1a" text-anchor="middle" font-weight="700">MEM（访存截取与结果汇聚）</text>
+<rect x="802" y="128" width="192" height="128" rx="6" fill="#f3f4f6" stroke="#1a1a1a" stroke-width="1.2"/>
+<text x="898" y="152" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="12" fill="#1a1a1a" text-anchor="middle" font-weight="700">Load 字节/半字抽取</text>
+<text x="898" y="174" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151" text-anchor="middle">按 mem_alu_result[1:0]</text>
+<text x="898" y="194" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151" text-anchor="middle">截取 data_sram_rdata</text>
+<text x="898" y="214" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151" text-anchor="middle">ld.b/h 做符号扩展</text>
+<text x="898" y="234" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151" text-anchor="middle">ld.bu/hu 做零扩展</text>
+<rect x="802" y="274" width="192" height="72" rx="6" fill="#ecfdf5" stroke="#047857" stroke-width="1.4"/>
+<text x="898" y="298" font-family="Consolas, monospace" font-size="11" fill="#047857" text-anchor="middle" font-weight="700">mem_value</text>
+<text x="898" y="318" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1a1a1a" text-anchor="middle">div 完成进入 MEM 后，由此</text>
+<text x="898" y="335" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#047857" text-anchor="middle" font-weight="600">经 MEM→ID 前递供消费者</text>
+
+<!-- WB stage -->
+<rect x="1062" y="130" width="130" height="150" rx="8" fill="#eef2ff" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="1127" y="160" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="15" fill="#1a1a1a" text-anchor="middle" font-weight="700">WB</text>
+<text x="1127" y="190" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="middle">写回寄存器堆</text>
+<text x="1127" y="212" font-family="Consolas, monospace" font-size="10.5" fill="#6b7280" text-anchor="middle">wb_result</text>
+<text x="1127" y="234" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle">及 debug 上报</text>
+
+<!-- Data RAM -->
+<rect x="784" y="400" width="228" height="62" rx="8" fill="#f3f4f6" stroke="#1a1a1a" stroke-width="1.4"/>
+<text x="898" y="427" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="13" fill="#1a1a1a" text-anchor="middle" font-weight="700">数据 RAM（同步读）</text>
+<text x="898" y="447" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle">EX 发请求 / 掩码，MEM 取回整字</text>
+
+<!-- Connections -->
+<polyline points="238,168 314,168" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#ar-374151)"/>
+<polyline points="238,266 314,266" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#ar-374151)"/>
+<polyline points="504,168 576,168" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#ar-374151)"/>
+<polyline points="550,242 550,220 576,220" fill="none" stroke="#c2410c" stroke-width="1.8" marker-end="url(#ar-c2410c)"/>
+<polyline points="644,258 644,294" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#ar-374151)"/>
+<polyline points="712,205 784,205" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#ar-374151)"/>
+<polyline points="1012,205 1062,205" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#ar-374151)"/>
+<polyline points="712,418 784,418" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#ar-374151)"/>
+<polyline points="898,400 898,366" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#ar-374151)"/>
+
+<!-- Forwarding paths -->
+<polyline points="644,152 644,36 176,36 176,80" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar-1d4ed8)"/>
+<text x="410" y="52" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#1d4ed8" text-anchor="middle" font-weight="600">普通 ALU / 乘法结果：EX→ID 单周期前递（div 指令被 id_stall 挡住，不走此路）</text>
+
+<polyline points="898,346 898,504 133,504 133,310" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#ar-047857)"/>
+<text x="515" y="496" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11.5" fill="#047857" text-anchor="middle" font-weight="700">MEM→ID 前递：Load 数据与已完成进入 MEM 的 div/mod 结果由此回送 ID</text>
+
+<polyline points="1127,280 1127,534 90,534 90,310" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar-1d4ed8)"/>
+<text x="610" y="554" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#1d4ed8" text-anchor="middle">WB→ID 前递：写回级结果常规回送</text>
+
+<!-- Footer note inside SVG -->
+<text x="24" y="582" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#4b5563">注：本图对应实际提交的 exp10/11 合并版本（mycpu_exp10_11_vs_exp9.patch）；课后重构的独立 divider 模块与 18 位 alu_op 未进入该提交版本。</text>
+</svg>

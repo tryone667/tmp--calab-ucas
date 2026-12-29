@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="600" viewBox="0 0 1220 600">
+<rect width="1220" height="600" fill="#ffffff"/>
+<defs>
+<marker id="ar-374151" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#374151"/></marker>
+<marker id="ar-1d4ed8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8"/></marker>
+<marker id="ar-047857" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#047857"/></marker>
+<marker id="ar-c2410c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c2410c"/></marker>
+</defs>
+
+<text x="24" y="30" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="15" fill="#1a1a1a" font-weight="700">图 1  exp20~23 Cache 层次化接入：独立 Cache 模块与 CPU—I-Cache—D-Cache—AXI4 整体架构</text>
+
+<!-- Left panel: exp20 standalone module -->
+<rect x="24" y="54" width="290" height="518" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="1.6"/>
+<text x="169" y="82" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="14" fill="#c2410c" text-anchor="middle" font-weight="700">exp20 独立 Cache 模块（cache.v）</text>
+<text x="169" y="106" font-family="Consolas, monospace" font-size="11" fill="#1a1a1a" text-anchor="middle">2 way × 256 set × 16 B (8 KB)</text>
+
+<rect x="42" y="122" width="254" height="122" rx="6" fill="#ffffff" stroke="#c2410c" stroke-width="1.2"/>
+<text x="169" y="143" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="12" fill="#1a1a1a" text-anchor="middle" font-weight="700">分体 RAM 存储映射（课件 Scheme 2）</text>
+<text x="54" y="164" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">tagv_mem [20:0]  : {tag[19:0], V}</text>
+<text x="54" y="184" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">line_lo  [63:0]  : {word1, word0}</text>
+<text x="54" y="204" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">line_hi  [63:0]  : {word3, word2}</text>
+<text x="54" y="224" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">dirty_mem[0]     : 写回脏位</text>
+
+<rect x="42" y="260" width="254" height="148" rx="6" fill="#ffffff" stroke="#c2410c" stroke-width="1.2"/>
+<text x="169" y="281" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="12" fill="#1a1a1a" text-anchor="middle" font-weight="700">关键机制与平台覆盖要求</text>
+<text x="54" y="302" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151">• 512 拍复位初始化序列复用写口清 V/D</text>
+<text x="54" y="321" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151">• 空路优先 + 16 位 LFSR 伪随机替换</text>
+<text x="54" y="340" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151">• 整行读出 victim_buf (128b) + 1 拍写回</text>
+<text x="54" y="359" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151">• fill_buf 收齐 4 拍，store miss 按</text>
+<text x="64" y="376" font-family="Consolas, monospace" font-size="10" fill="#1a1a1a">wstrb 合并后再写入 RAM</text>
+<text x="54" y="396" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#c2410c" font-weight="700">• 2 路原因：写 4 tag，&lt;4 路方触发替换</text>
+
+<rect x="42" y="424" width="254" height="128" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.2"/>
+<text x="169" y="446" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11.5" fill="#92400e" text-anchor="middle" font-weight="700">独立验证 &amp; 50 MHz 综合通过</text>
+<text x="54" y="468" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151">覆盖写入、脏行写回与跨轮冷启动复位</text>
+<text x="54" y="489" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">xsim 100M/50M: 349,495 / 696,975 ns</text>
+<text x="54" y="509" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">50 MHz Bit   : WNS +6.005 / WHS +0.035</text>
+<text x="54" y="532" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#047857" font-weight="700">上板数码管 00→ff（复位键冷启可重跑）</text>
+
+<!-- Right panel: exp21~23 SoC CPU Architecture -->
+<rect x="336" y="54" width="860" height="518" rx="10" fill="#f8fafc" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="766" y="82" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="14.5" fill="#1a1a1a" text-anchor="middle" font-weight="700">exp21~23 处理器核集成架构（VIPT 双 Cache + CACOP 维护 + 突发/单字 AXI4）</text>
+
+<!-- CPU Core -->
+<rect x="356" y="106" width="234" height="340" rx="8" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="473" y="132" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="13.5" fill="#1a1a1a" text-anchor="middle" font-weight="700">五级流水核 + MMU/TLB</text>
+<text x="370" y="160" font-family="Consolas, monospace" font-size="10.5" fill="#1d4ed8" font-weight="700">• IF 取指端口：</text>
+<text x="378" y="178" font-family="Consolas, monospace" font-size="10" fill="#1a1a1a">VA = npc, PA = fetch_paddr</text>
+<text x="378" y="196" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151">异常取指(!fetch_fault)跳过 I-Cache</text>
+
+<text x="370" y="228" font-family="Consolas, monospace" font-size="10.5" fill="#047857" font-weight="700">• ID / EX 访存控制：</text>
+<text x="378" y="246" font-family="Consolas, monospace" font-size="10" fill="#1a1a1a">id_br_ex_hazard（exp21 停 1 拍）</text>
+<text x="378" y="264" font-family="Consolas, monospace" font-size="10" fill="#1a1a1a">data_cacheable = paging &amp;&amp; MAT==01</text>
+<text x="378" y="282" font-family="Consolas, monospace" font-size="10" fill="#1a1a1a">ex_vaddr / ex_paddr / ex_cacheable</text>
+
+<rect x="370" y="302" width="206" height="128" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="473" y="324" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="12" fill="#b91c1c" text-anchor="middle" font-weight="700">exp23 CACOP 维护控制器</text>
+<text x="380" y="344" font-family="Consolas, monospace" font-size="10" fill="#1a1a1a">inst_cacop → mmu_refetch</text>
+<text x="380" y="362" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151">排空 EX/MEM/WB 及 if_fetch_busy</text>
+<text x="380" y="380" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151">op=2 走 ID 翻译并判 TLB 异常</text>
+<text x="380" y="398" font-family="Consolas, monospace" font-size="10" fill="#b91c1c">ic/dc_cacop_valid + cacop_done</text>
+<text x="380" y="416" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10" fill="#6b7280">完成后重取 if_pc + 4</text>
+
+<!-- I-Cache -->
+<rect x="638" y="106" width="286" height="156" rx="8" fill="#eef2ff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="781" y="130" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="13.5" fill="#1d4ed8" text-anchor="middle" font-weight="700">u_icache（exp21 VIPT，只读）</text>
+<text x="654" y="152" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">2 way × 64 set × 64 B (8 KB)</text>
+<text x="654" y="172" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">VI: VA[11:6] 选组（全落 4KB 页内）</text>
+<text x="654" y="191" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">PT: PA[31:12] 接收拍判命中（1 拍返回）</text>
+<text x="654" y="211" font-family="Consolas, monospace" font-size="10.5" fill="#1d4ed8" font-weight="700">缺失发 mem_line=1 → 16 拍突发读</text>
+<text x="654" y="231" font-family="Consolas, monospace" font-size="10" fill="#374151">CACOP: op0/1 清两路, op2 按 PA 命中清 V</text>
+<text x="654" y="250" font-family="Consolas, monospace" font-size="10" fill="#6b7280">复位 128 拍清零；n1~n72 缩至 6.07 ms</text>
+
+<!-- D-Cache -->
+<rect x="638" y="290" width="286" height="172" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
+<text x="781" y="314" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="13.5" fill="#047857" text-anchor="middle" font-weight="700">u_dcache（exp22 VIPT，写回/写分配）</text>
+<text x="654" y="336" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">2 way × 256 set × 16 B (8 KB)，LRU</text>
+<text x="654" y="356" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">VI: VA[11:4] 选组；PT: PA[31:12] 判命中</text>
+<text x="654" y="376" font-family="Consolas, monospace" font-size="10.5" fill="#047857">!cacheable: 命中则先写回脏行再作废→S_BYP</text>
+<text x="654" y="396" font-family="Consolas, monospace" font-size="10.5" fill="#1a1a1a">缺失: 4 拍单字写回脏块 → 4 拍单字回填</text>
+<text x="654" y="416" font-family="Consolas, monospace" font-size="10" fill="#374151">CACOP: way=VA[0]; op1/2 脏块写回后作废</text>
+<text x="654" y="438" font-family="Consolas, monospace" font-size="10" fill="#6b7280">复位 512 拍清 V/D；n1~n72 6.25ms, n79 6.31ms</text>
+
+<!-- AXI Adapter -->
+<rect x="970" y="138" width="206" height="290" rx="8" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="1073" y="164" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="13" fill="#1a1a1a" text-anchor="middle" font-weight="700">AXI4 主口适配器</text>
+<text x="984" y="192" font-family="Consolas, monospace" font-size="10.5" fill="#1d4ed8" font-weight="700">指令突发通道：</text>
+<text x="990" y="212" font-family="Consolas, monospace" font-size="10" fill="#1a1a1a">rd_len = if_line_req ? 15 : 0</text>
+<text x="990" y="230" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151">读数据每拍直接给 icache_data_ok</text>
+<text x="990" y="248" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151">直到 rlast 释放 rd_st</text>
+
+<text x="984" y="286" font-family="Consolas, monospace" font-size="10.5" fill="#047857" font-weight="700">数据单拍通道 (dmem_*)：</text>
+<text x="990" y="306" font-family="Consolas, monospace" font-size="10" fill="#1a1a1a">arlen = 0 / awlen = 0 (INCR)</text>
+<text x="990" y="326" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151">仍保持数据事务优先于取指</text>
+<text x="990" y="346" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151">（D-Cache 写回/旁路/回填串行</text>
+<text x="990" y="364" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#374151">发起单字读写事务）</text>
+<text x="984" y="404" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="10.5" fill="#6b7280">外部：AXI 1x2 交叉开关 + RAM</text>
+
+<!-- Summary bar -->
+<rect x="356" y="480" width="820" height="74" rx="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+<text x="372" y="504" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1a1a1a" font-weight="700">时钟与时序说明：</text>
+<text x="372" y="525" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#374151">• 50 MHz 下瓶颈源自 exp19 原核的 DSP/ALU → ID 级例外/TLB/重定向组合路径（与 Cache 无关，WNS −6.329 ns）；</text>
+<text x="372" y="544" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif" font-size="11" fill="#047857">• 将 clk_pll 调为 33.333 MHz 后，exp21 VIPT（WNS +0.334 ns，上板 0x48）与 exp22（WNS +0.484 ns）全部零违例收敛。</text>
+
+<!-- Arrows -->
+<polyline points="590,174 638,174" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#ar-1d4ed8)"/>
+<polyline points="590,356 638,356" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#ar-047857)"/>
+<polyline points="576,340 638,244" fill="none" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#ar-c2410c)"/>
+<polyline points="576,396 638,408" fill="none" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#ar-c2410c)"/>
+<polyline points="924,184 970,210" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#ar-1d4ed8)"/>
+<polyline points="924,376 970,320" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#ar-047857)"/>
+</svg>

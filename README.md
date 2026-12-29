@@ -18,7 +18,7 @@ C:\course_files\2026_autumn\
 │   ├── prj5/                  exp14 / 15 / 16（类 SRAM 接口、AXI/串口、结构整理）
 │   ├── prj6/                  exp19（TLB）
 │   ├── prj7/                  exp20~23（Cache 模块、I-Cache、D-Cache、CACOP）
-│   ├── reports/               报告要求 + 模板 + 专题报告（prj1/2/3 分组；见 §九）
+│   ├── reports/               报告要求 + 模板 + 全 6 份专题报告（prj2~prj7；见 §九 / §三十五）
 │   ├── tools/                 run_sim_cli.bat（xsim 一键脚本）
 │   ├── ref/                   课程发布包 + 课程讲义（本地参考，不入库；见 ref/README.md）
 │   ├── patch/                 提交包存档（本地保留，不入库）
@@ -582,4 +582,12 @@ ef_sc → 7 → 8 → 9 →（10+11 合并）→ 12 → 13 → 14 → 15 → 16�
 - raingpro `C:\course_files\2026_autumn\资料库-loongson超前实验包\`：3780 文件 / 3,660,534,915 B。与 本目录 + `资料库` + `_explore` 做 SHA-256 比对后，只有 67 个文件内容本机没有；其中 62 个是可再生的 vcd / wdb / dcp / vvp / pb / jou 及 build 中间产物，不取。
 - 5 个文档并入 `资料库\`：`20261013_整理记录.txt`、`研讨-计算机体系结构_README_20261013历史版.md`、`README_20261013历史版.md`、`官方实验包\README_20261013历史版.md`、`tmpfig\_archive_20260902\manifest_20261013版.txt`。
 - 代码无冲突（本地 RTL 与最终 patch 链一致）；raingpro 上该归档目录已删除。
+
+## 三十五、2026-12-30 终版整理、远端核查与本地总归档
+
+- **性能评测与结课探索（`perf/`、`exp24`、`exp25`）**：`ae9508b` 补入 CoreMark / Dhrystone 2.1 与 AXI SoC 验证工程（`perf/`）；`b522cbc` 补入 D-Cache 命中路径优化对比（`prj7/exp24/`）；`a8ed85c` 补入 `prj7/exp25/`（切断 EX→ID 前递长路径与双路同步 D-Cache 50 MHz 实现）。
+- **报告定稿与统一命名**：全 6 份书面报告按工作区文件夹统一命名为 `prj2`～`prj7`（`prj2` 5 页、`prj3` 3 页、`prj4` 3 页、`prj5` 4 页、`prj6` 3 页、`prj7` 5 页；`prj3`～`prj7` 署名林岳 / 王煜皓 / 高山巴图），重写去除了模板化表述与无效术语并逐页复核 PDF；最终提交包打包为 `patch/exp9补丁与全部实验报告_3_林岳_2024K8009929018.zip`（含 `mycpu_exp9_forward_vs_exp8.patch` 与 6 份展开 PDF，已验证对 `prj2/exp8/myCPU` `git apply` 与 `prj2/exp9/myCPU` 逐字节一致），同步复制一份到桌面便于提交。
+- **远端 SSH 核查与冗余清理**：检查 `asus`（`LAPTOP-AHJME2IO`，0 个课程相关文件）与 `raingpro`（仅剩与本地 `_explore\loongson\cdp_ede_local` ref 完全一致的 `C:\course_files\self_study\loongson\` 及 `Temp\exp14_patch` 临时残余）；清理 `raingpro` 上述冗余及本机 `%TEMP%` 临时残余。
+- **本地总归档**：将本目录更新提交并推送至 `origin/main` 后，与 `..\资料库\` 一并完整打包为本地唯一归档 `C:\course_files\2026_autumn\研讨-计算机体系结构.zip`（仅留本地，不上传远端），并清理旧 12-24 归档与原展开目录。
+
 
